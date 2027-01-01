@@ -1,9 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 const load = (...f) => { const g = {}; vm.createContext(g); for (const x of f) vm.runInContext(readFileSync(new URL('../site/' + x, import.meta.url), 'utf8'), g); return g; };
 test('every state has one square on the map, and none overlap', () => {
   const { STATES, TILES } = load('centers.js', 'map.js');
   assert.deepEqual(TILES.map(t => t[0]).sort().join(), [...STATES].sort().join()); assert.equal(new Set(TILES.map(t => t[1] + ',' + t[2])).size, TILES.length);
+});
+test('publishing gives every style and script a new address', () => {
+  const dir = mkdtempSync(tmpdir() + '/r2it-'); cpSync(new URL('../site', import.meta.url), dir, { recursive: true });
+  execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/stamp.mjs', import.meta.url)), '12-1', dir]);
+  for (const f of ['index.html', 'report.html']) { const s = readFileSync(`${dir}/${f}`, 'utf8'); assert.doesNotMatch(s, /(src|href)="[\w-]+\.(js|css)"/); assert.match(s, /<html data-version="12-1" /); }
+  assert.equal(readFileSync(`${dir}/version.txt`, 'utf8'), '12-1\n'); rmSync(dir, { recursive: true });
 });

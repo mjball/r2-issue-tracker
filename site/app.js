@@ -238,7 +238,15 @@ for (const m of document.querySelectorAll('.mark')) m.onclick = () => set('area'
 let wide = innerWidth; addEventListener('resize', () => { if ((wide < 620) !== (innerWidth < 620)) { wide = innerWidth; if (all.length) draw(); } });
 document.title = SITE_NAME + ': R2 issue tracker'; document.querySelector('[data-name]').textContent = SITE_NAME;
 
-fetch('data/reports.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+// If a newer version was published while the browser kept this page, load the new one. Once per version, so it can never loop.
+const mine = document.documentElement.dataset.version;
+if (mine) fetch('version.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async t => {
+  const live = t.trim();
+  if (!/^[\w-]+$/.test(live) || live === mine || sessionStorage.getItem('tried') === live) return;
+  sessionStorage.setItem('tried', live); await fetch(location.href, { cache: 'reload' }); location.reload();
+}).catch(() => {});
+
+fetch('data/reports.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
   all = d.entries.filter(e => e.issue !== 'No problems');
   // If the same car also has a problem from its first week, or an undated one, it was not a clean delivery.
   const bad = new Set(all.filter(e => timing(e) !== 'Later').map(e => e.car)); clean = d.entries.filter(e => e.issue === 'No problems' && !bad.has(e.car));

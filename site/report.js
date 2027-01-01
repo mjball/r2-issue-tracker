@@ -11,7 +11,7 @@ const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOS
 $('issue_date').max = $('delivery_date').max = today;
 $('closed').hidden = !!SHEET_URL; $('send').disabled = !SHEET_URL;
 document.title = 'Add a report · ' + SITE_NAME;
-fetch('data/reports.json').then(r => r.json()).then(d => { entries = d.entries; check(); }).catch(() => {});
+fetch('data/reports.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { entries = d.entries; check(); }).catch(() => {});
 
 const post = () => $('s-post').checked;
 function centers() { const keep = $('delivery_center').value, c = CENTERS[$('state').value] ?? [], all = Object.entries(CENTERS).flatMap(([s, l]) => l.map(n => `${n}, ${s}`));

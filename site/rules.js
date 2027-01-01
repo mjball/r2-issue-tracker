@@ -1,0 +1,114 @@
+// Shared rules: issue list, keyword sorting, and duplicate matching.
+// Plain script on purpose. The web page, the daily job and the Google Sheet all use this same file.
+// (tests/rules.test.mjs checks that sheet/Rules.gs is an exact copy.)
+
+var ISSUES = [
+  'Windows', 'Brakes', 'Unintended acceleration', 'Airbags & seatbelts', 'Driver assistance & cameras',
+  'Electrical & shutdowns', 'Battery & charging', 'Charge port door', 'Doors & locks', 'Paint & body',
+  'Steering & suspension', 'AC & heating', 'Software, screens & audio', 'Interior & trim',
+  'Noises & rattles', 'Lights, wipers & visibility', 'Other', 'No problems',
+];
+
+// First rule that matches wins. `text` is the description, `parts` is NHTSA's own component list.
+var ISSUE_RULES = [
+  { issue: 'Unintended acceleration', text: /(unintend|uncontrol|uncommand|sudden)\w*\s+(\w+\s+)?accelerat|accelerat\w*\s+(unintention|uncontrol|on its own|by itself)/i },
+  { issue: 'Windows', text: /windows?\b(?!s?hield)[^.]{0,80}\b(track|detach\w*|fell|fall\w*|regulator|dropp?\w*|stuck|off)\b/i },
+  { issue: 'Airbags & seatbelts', parts: /AIR BAG|SEAT BELT/i },
+  { issue: 'Driver assistance & cameras', parts: /FORWARD COLLISION|LANE DEPARTURE|BACK OVER/i },
+  { issue: 'Brakes', parts: /BRAKE/i },
+  { issue: 'Electrical & shutdowns', text: /shut ?down|went dark|stuck in park|zone controller|lost (all )?power|loss of power|bricked/i },
+  { issue: 'Lights, wipers & visibility', text: /\bglare\b|reflect\w*[^.]{0,40}\b(sun|light|eyes?)/i },
+  { issue: 'Steering & suspension', parts: /STEERING|SUSPENSION/i },
+  { issue: 'Battery & charging', parts: /FUEL|PROPULSION|BATTERY/i },
+  { issue: 'Electrical & shutdowns', parts: /ELECTRICAL/i },
+  { issue: 'Lights, wipers & visibility', parts: /VISIBILITY|LIGHT/i },
+  { issue: 'Doors & locks', parts: /LATCHES|LOCKS/i },
+  { issue: 'Paint & body', parts: /STRUCTURE/i },
+];
+
+function sortIssue(text, parts) {
+  for (var i = 0; i < ISSUE_RULES.length; i++) {
+    var r = ISSUE_RULES[i];
+    if (r.text && r.text.test(text || '')) return r.issue;
+    if (r.parts && r.parts.test(parts || '')) return r.issue;
+  }
+  return 'Other';
+}
+
+// "023456" -> "23,000s". Only the range is ever published.
+function vinRange(vin6) {
+  var s = String(vin6 || '').trim();
+  if (!/^\d{6}$/.test(s)) return '';
+  var k = Math.floor(Number(s) / 1000);
+  return k === 0 ? 'Under 1,000' : k + ',000s';
+}
+
+// The same post with tracking junk, www, or a page anchor should count as the same post.
+function cleanUrl(u) {
+  var m = /^https:\/\/([^\/?#\s]+)([^?#\s]*)/i.exec(String(u || '').trim());
+  if (!m || /[@<>"'\\]/.test(m[0])) return '';
+  var host = m[1].toLowerCase().replace(/^(www|old|new|m|np)\./, '');
+  var hash = /#(post-\d+)/.exec(u);
+  return 'https://' + host + m[2].replace(/\/+$/, '') + (hash ? '#' + hash[1] : '');
+}
+
+function daysApart(a, b) {
+  if (!a || !b) return null;
+  var d = Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+  return isNaN(d) ? null : d;
+}
+
+function lower(s) { return String(s || '').trim().toLowerCase(); }
+
+// Points for two reports being the same car with the same issue. 0 = cannot be. 3 or more = ask a person.
+function likeness(a, b) {
+  if (a.issue !== b.issue || a.issue === 'No problems') return 0;
+  if (a.state && b.state && a.state !== b.state) return 0;
+  if (a.vin6 && b.vin6 && a.vin6 !== b.vin6) return 0;
+  if (a.vin11 && b.vin11 && lower(a.vin11) !== lower(b.vin11)) return 0;
+  var delivered = daysApart(a.delivery_date, b.delivery_date);
+  if (delivered !== null && delivered > 14) return 0;
+  var p = 0;
+  if (a.state && a.state === b.state) p += 1;
+  if (a.city && lower(a.city) === lower(b.city)) p += 2;
+  if (a.delivery_center && a.delivery_center === b.delivery_center) p += 2;
+  if (delivered !== null && delivered <= 3) p += 2;
+  var happened = daysApart(a.issue_date, b.issue_date);
+  if (happened !== null) p += happened <= 3 ? 2 : happened <= 10 ? 1 : 0;
+  if (a.vin11 && lower(a.vin11) === lower(b.vin11)) p += 1;
+  return p;
+}
+var FLAG_AT = 3;
+
+// Decide what to do with a new row, given the rows already stored.
+//   same  = this exact source is already stored, drop it (one post may describe two issues, so posts also compare the issue)
+//   merge = certainly the same car and issue, join that entry
+//   flag  = probably the same, keep separate and ask a person
+//   new   = nothing like it
+function matchReport(row, rows) {
+  var live = rows.filter(function (r) { return r.status !== 'Rejected'; });
+  var i, r;
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i];
+    if (row.source_id && row.source === r.source && String(row.source_id) === String(r.source_id)
+      && (row.source !== 'Post' || row.issue === r.issue)) return { kind: 'same', entry: r.entry };
+  }
+  for (i = 0; i < live.length; i++) {
+    r = live[i];
+    if (row.nhtsa_id && r.source === 'NHTSA' && String(r.source_id) === String(row.nhtsa_id) && r.issue === row.issue) return { kind: 'merge', entry: r.entry, why: 'gave this NHTSA number' };
+    if (row.source === 'NHTSA' && r.nhtsa_id && String(r.nhtsa_id) === String(row.source_id) && r.issue === row.issue) return { kind: 'merge', entry: r.entry, why: 'owner gave this NHTSA number' };
+    if (row.vin6 && row.vin6 === r.vin6 && row.issue === r.issue) return { kind: 'merge', entry: r.entry, why: 'same VIN digits and issue' };
+  }
+  var best = null, top = 0;
+  for (i = 0; i < live.length; i++) {
+    var p = likeness(row, live[i]);
+    if (live[i].entry && row.same_as === live[i].entry) p += 10;
+    if (p > top) { top = p; best = live[i]; }
+  }
+  if (best && top >= FLAG_AT) return { kind: 'flag', entry: best.entry, why: top >= 10 ? 'sender says it is the same' : 'likeness ' + top };
+  return { kind: 'new' };
+}
+
+if (typeof globalThis !== 'undefined') {
+  globalThis.R2Rules = { ISSUES: ISSUES, sortIssue: sortIssue, vinRange: vinRange, cleanUrl: cleanUrl, likeness: likeness, matchReport: matchReport, FLAG_AT: FLAG_AT };
+}

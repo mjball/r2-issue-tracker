@@ -1,0 +1,336 @@
+{
+ "checked": "2027-01-01T05:55:27.679Z",
+ "nhtsa_complaints": 15,
+ "entries": [
+  {
+   "id": "N11788056",
+   "issue": "Brakes",
+   "state": "TX",
+   "city": "Houston",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-12-26",
+   "reported_date": "2026-12-26",
+   "found": "",
+   "fixed": "",
+   "note": "Brakes, Hold, ABS all stopped working after turning on vehicle and engaging Drive. Brake would not work without brake pedal. Once home I performed a soft restart and the error cleared.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11788056",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11787979",
+   "issue": "Brakes",
+   "state": "NV",
+   "city": "Las Vegas",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-12-24",
+   "reported_date": "2026-12-26",
+   "found": "",
+   "fixed": "",
+   "note": "As I was driving my car spit out a lot of errors that said breaks system failure. Yard was nearly impossible to stop at very low speeds. Almost hit car in front of me",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11787979",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11787317",
+   "issue": "Brakes",
+   "state": "CO",
+   "city": "Superior",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-12-22",
+   "reported_date": "2026-12-22",
+   "found": "",
+   "fixed": "",
+   "note": "My 2027 Rivian R2 has had at least two brake system faults at startup within about 14 days of delivery, on 12/20/26 and 12/22/26. In the most recent event, the vehicle did not stop when I pressed the brake pedal. On 12/22/26 at about 9:30 AM, at approximately…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11787317",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11787476",
+   "issue": "Driver assistance & cameras",
+   "state": "NH",
+   "city": "Lebanon",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-12-22",
+   "reported_date": "2026-12-22",
+   "found": "",
+   "fixed": "",
+   "note": "While driving in light interstate traffic using Rivian R2 Universal Hands Free, I initiated a lange change. The vehicle successfully completed the shift from right to left lane. Almost immediately after changing lanes, it violently braked and swerved back…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11787476",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11788705",
+   "issue": "Brakes",
+   "state": "CA",
+   "city": "San Diego",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-12-21",
+   "reported_date": "2026-12-29",
+   "found": "",
+   "fixed": "",
+   "note": "COMPONENT: Service brakes / ABS. Rivian attributes this to a brake system startup fault. No permanent fix is available yet. WHAT HAPPENED: On December 21, 2026, I shifted my Rivian R2 into reverse at home. An ABS warning appeared with a message that braking…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11788705",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11786701",
+   "issue": "Unintended acceleration",
+   "state": "IL",
+   "city": "Chicago",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-12-18",
+   "reported_date": "2026-12-19",
+   "found": "",
+   "fixed": "",
+   "note": "I purchased my Rivian R2 in August 2026. On December 18, 2026, while driving on a tollway during morning rush hour, my vehicle began accelerating unintentionally, reaching speeds exceeding 100 mph. Despite repeatedly applying the brakes, I struggled to slow…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11786701",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11784687",
+   "issue": "Windows",
+   "state": "CO",
+   "city": "Westminster",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-12-10",
+   "reported_date": "2026-12-11",
+   "found": "",
+   "fixed": "",
+   "note": "What component or system failed or malfunctioned, and is it available for inspection upon request? The front passenger door window became detached from its track mechanism, resulting in operational failure. How was your safety or the safety of others put at…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11784687",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11782272",
+   "issue": "Unintended acceleration",
+   "state": "GA",
+   "city": "Atlanta",
+   "delivery_center": "",
+   "delivery_date": "2026-11-25",
+   "issue_date": "2026-12-01",
+   "reported_date": "2026-12-03",
+   "found": "",
+   "fixed": "",
+   "note": "On December 1, 2026, at approximately 200 miles, I experienced severe unintended acceleration in my 2027 Rivian R2 Performance AWD, delivered November 25, 2026. The driver's all-weather floor mat mechanically held the accelerator pedal down, unbeknownst to…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11782272",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11778999",
+   "issue": "Electrical & shutdowns",
+   "state": "CA",
+   "city": "Palo Alto",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-11-16",
+   "reported_date": "2026-11-18",
+   "found": "",
+   "fixed": "",
+   "note": "1. Visit 1 – WO-000002649326 (received October 7, ready October 23, returned October 26; 465 miles) - Unexpected reboots after DC fast charging (about 3 occurrences). Technician found trouble codes; a Rivian engineer identified a firmware bug. Remedy:…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11778999",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11772239",
+   "issue": "Lights, wipers & visibility",
+   "state": "VA",
+   "city": "Fairfax",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-10-19",
+   "reported_date": "2026-10-19",
+   "found": "",
+   "fixed": "",
+   "note": "I have a Rivian R2 bought recently on Oct 11. I noticed a problem that could impact safety while driving. Hood reflects the sunlight on to the drivers eyes and make it hard to see infront of the car. I was able to drive with handsfree, but this is a safety…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11772239",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11785812",
+   "issue": "Unintended acceleration",
+   "state": "FL",
+   "city": "Miami",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-09-25",
+   "reported_date": "2026-12-16",
+   "found": "",
+   "fixed": "",
+   "note": "On XXX, my brand-new 2027 Rivian R2 was involved in a serious crash on the eighth floor of a parking garage in [XXX], after only six days of ownership and approximately 400 miles. I have serious concerns that the vehicle may have experienced unintended…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11785812",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11767515",
+   "issue": "Unintended acceleration",
+   "state": "NC",
+   "city": "Asheville",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-09-14",
+   "reported_date": "2026-09-28",
+   "found": "",
+   "fixed": "",
+   "note": "Uncontrolled acceleration for approximately 50-seconds. In-cabin video shows the immediate moment of power disengagement after an upward stalk motion occurs (that controls the vehicle's drive modes). Rivian's report omitted this, despite being sent the…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11767515",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11765936",
+   "issue": "Airbags & seatbelts",
+   "state": "AZ",
+   "city": "Tempe",
+   "delivery_center": "",
+   "delivery_date": "2026-09-05",
+   "issue_date": "2026-09-08",
+   "reported_date": "2026-09-21",
+   "found": "",
+   "fixed": "",
+   "note": "I am reporting a suspected passenger Occupant Classification System (OCS) malfunction in my 2027 Rivian R2, delivered September 5, 2026. Shortly after delivery, \"Passenger Airbag OFF\" repeatedly remained displayed with my adult passenger sitting upright and…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11765936",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11768472",
+   "issue": "Unintended acceleration",
+   "state": "NC",
+   "city": "Asheville",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-09-07",
+   "reported_date": "2026-10-02",
+   "found": "",
+   "fixed": "",
+   "note": "My 2027 Rivian R2 experienced uncontrolled acceleration to approximately 95 mph in a 55 mph zone. The incident lasted approximately 50 seconds, with uncontrolled power output despite simultaneous hard braking. I pressed the brake pedal as hard as I could.…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11768472",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": "N11767515"
+  },
+  {
+   "id": "N11767594",
+   "issue": "Airbags & seatbelts",
+   "state": "GA",
+   "city": "Decatur",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-08-20",
+   "reported_date": "2026-09-28",
+   "found": "",
+   "fixed": "",
+   "note": "My Rivian R2’s passenger airbag sensor does not properly and consistently detect a passenger weighing 102lb. It also has had prior issues with a passenger weighing 120lbs. The sensor only works when the 102lb passenger slams her body weight down on the seat…",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11767594",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  }
+ ]
+}

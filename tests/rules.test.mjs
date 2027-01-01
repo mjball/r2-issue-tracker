@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parse, pickFile, deliveredOn } from '../scripts/nhtsa.mjs';
+import { assign, toEntries } from '../scripts/build.mjs';
+const { sortIssue, vinRange, cleanUrl, matchReport } = globalThis.R2Rules;
+const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
+
+test('the sheet uses the same rules as the site', () => assert.equal(read('../sheet/Rules.gs'), read('../site/rules.js')));
+
+test('VIN digits become a range only', () => {
+  assert.equal(vinRange('023456'), '23,000s'); assert.equal(vinRange('000123'), 'Under 1,000');
+  assert.equal(vinRange('23456'), ''); assert.equal(vinRange('abc123'), '');
+});
+
+test('links to the same post are recognised, unsafe ones refused', () => {
+  const a = cleanUrl('https://www.reddit.com/r/RivianR2/comments/abc/title/?utm_source=x');
+  assert.equal(a, cleanUrl('https://old.reddit.com/r/RivianR2/comments/abc/title'));
+  assert.notEqual(cleanUrl('https://rivianforums.com/t/1#post-5'), cleanUrl('https://rivianforums.com/t/1#post-6'));
+  for (const bad of ['javascript:alert(1)', 'http://x.com/a', 'https://a@evil.com/', 'https://x.com/"><script>']) assert.equal(cleanUrl(bad), '');
+});
+
+test('NHTSA wording is sorted into plain issues', () => {
+  assert.equal(sortIssue('The front passenger door window became detached from its track mechanism', 'VISIBILITY/WIPER'), 'Windows');
+  assert.equal(sortIssue('my vehicle began accelerating unintentionally', 'SERVICE BRAKES'), 'Unintended acceleration');
+  assert.equal(sortIssue('ABS stopped working', 'SERVICE BRAKES'), 'Brakes');
+  assert.equal(sortIssue('The windshield cracked and fell', 'VISIBILITY'), 'Lights, wipers & visibility');
+});
+
+const line = (id, comp, over = {}) => { const f = Array(51).fill(''); Object.assign(f, { 1: id, 3: 'RIVIAN', 4: 'R2', 5: '2027', 7: '20261210', 11: comp, 12: 'Westminster', 13: 'CO', 14: '7PD2EAABXVN', 16: '20261211', 19: 'window came off its track' }, over); return f.join('\t'); };
+test('a complaint listed under several components is one row, and other cars are ignored', async () => {
+  const rows = await parse([line('1', 'BRAKES'), line('1', 'STEERING'), line('2', 'X', { 4: 'R1S' }), line('3', 'X', { 3: 'FORD' })]);
+  assert.equal(rows.length, 1); assert.equal(rows[0].issue, 'Windows'); assert.equal(rows[0].issue_date, '2026-12-10');
+});
+
+test('the newest NHTSA file is used when the name changes with the year', async () => {
+  const at = m => async u => ({ ok: u in m, headers: new Headers({ 'last-modified': m[u] ?? '' }) });
+  const b = 'https://static.nhtsa.gov/odi/ffdd/cmpl/COMPLAINTS_RECEIVED_2025-', now = new Date('2027-02-01');
+  assert.equal(await pickFile(now, at({ [b + '2026.zip']: 'Thu, 31 Dec 2026 09:00:00 GMT' })), b + '2026.zip');
+  assert.equal(await pickFile(now, at({ [b + '2026.zip']: 'Thu, 31 Dec 2026 09:00:00 GMT', [b + '2027.zip']: 'Mon, 01 Feb 2027 09:00:00 GMT' })), b + '2027.zip');
+  assert.match(await pickFile(now, at({})), /FLAT_CMPL\.zip$/);
+});
+
+test('delivery dates are read only when written in full', () => {
+  assert.equal(deliveredOn('R2, delivered September 5, 2026.'), '2026-09-05'); assert.equal(deliveredOn('delivered last week'), '');
+});
+
+const asheville = [
+  { id: 'N11768472', source: 'NHTSA', source_id: '11768472', status: 'Approved', issue: 'Unintended acceleration', state: 'NC', city: 'Asheville', vin11: '7PD2EAAB8VN', issue_date: '2026-09-07' },
+  { id: 'N11767515', source: 'NHTSA', source_id: '11767515', status: 'Approved', issue: 'Unintended acceleration', state: 'NC', city: 'Asheville', vin11: '7PD2EAAB8VN', issue_date: '2026-09-14' }];
+test('Asheville: two likely-same complaints are flagged, not merged', () => {
+  const e = toEntries(assign(asheville));
+  assert.equal(e.length, 2); assert.equal(e.filter(x => x.maybe_same_as).length, 1);
+});
+
+const window_ = { id: 'N11784687', entry: 'N11784687', source: 'NHTSA', source_id: '11784687', status: 'Approved', issue: 'Windows', state: 'CO', city: 'Westminster', vin11: '7PD2EAABXVN', issue_date: '2026-12-10' };
+test('Colorado window: owner who gives the complaint number joins it; without it, flagged', () => {
+  const own = { id: 'R1', source: 'Owner', issue: 'Windows', state: 'CO', issue_date: '2026-12-11' };
+  assert.equal(matchReport({ ...own, nhtsa_id: '11784687' }, [window_]).kind, 'merge');
+  assert.equal(matchReport(own, [window_]).kind, 'flag');
+  assert.equal(matchReport({ ...own, state: 'GA' }, [window_]).kind, 'new');
+  assert.equal(matchReport({ ...own, issue: 'Brakes' }, [window_]).kind, 'new');
+});

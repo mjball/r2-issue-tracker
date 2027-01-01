@@ -91,3 +91,9 @@ test('one complaint can hold several problems, and the corrections file is valid
   const rows = correct([{ id: 'N11778999', source: 'NHTSA', source_id: '11778999', status: 'Approved', issue: 'Electrical & shutdowns', state: 'CA' }], JSON.parse(read('../data/corrections.json')));
   assert.equal(toEntries(assign([...rows, ...rows])).length, 4); assert.throws(() => correct([{ source_id: '1' }], { 1: { set: { issue: 'Nope' } } }));
 });
+test('several problems on one car count as one car', () => {
+  const p = (id, issue, car) => ({ id, car, source: 'News', url: 'https://x.com/a', issue, reported_date: '2026-12-01' });
+  const e = toEntries(assign(readStarting([p('aaa', 'Seats', 'one-car'), p('bbb', 'Brakes', 'one-car'), p('ccc', 'Brakes')]))); assert.equal(e.length, 3); assert.equal(new Set(e.map(x => x.car)).size, 2);
+  const j = toEntries([{ id: 'A', entry: 'A', car: 'x', source: 'Owner', status: 'Approved', issue: 'Seats' }, { id: 'B', entry: 'A', car: 'y', source: 'NHTSA', status: 'Approved', issue: 'Seats' }, { id: 'C', entry: 'C', car: 'y', source: 'NHTSA', status: 'Approved', issue: 'Brakes' }].map(r => ({ reported_date: '', ...r })));
+  assert.equal(j.length, 2); assert.equal(j[0].car, j[1].car); // a merged entry ties both cars together
+});

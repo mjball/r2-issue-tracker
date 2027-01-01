@@ -1,9 +1,178 @@
 {
- "checked": "2027-01-01T14:17:03.059Z",
+ "checked": "2027-01-01T15:16:32.885Z",
  "nhtsa_complaints": 15,
  "entries": [
   {
+   "id": "S-atlanta-door-light-strip",
+   "car": "C-atlanta-twelve-defects",
+   "issue": "Lights, wipers & visibility",
+   "state": "GA",
+   "city": "",
+   "delivery_center": "Atlanta, GA",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-31",
+   "found": "First week",
+   "fixed": "Waiting",
+   "part": "",
+   "note": "Light strip in a door panel has dead spots that show even in daylight. One of several problems on the same car.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-atlanta-hood-spray",
+   "car": "C-atlanta-twelve-defects",
+   "issue": "Dirty or not prepped",
+   "state": "GA",
+   "city": "",
+   "delivery_center": "Atlanta, GA",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-31",
+   "found": "First week",
+   "fixed": "Waiting",
+   "part": "Hood",
+   "note": "Unidentified spray on the underside of the hood. One of several problems on the same car.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-atlanta-interior-scratches",
+   "car": "C-atlanta-twelve-defects",
+   "issue": "Interior & trim",
+   "state": "GA",
+   "city": "",
+   "delivery_center": "Atlanta, GA",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-31",
+   "found": "First week",
+   "fixed": "Waiting",
+   "part": "Dashboard & screens",
+   "note": "Scratched wireless charging pad, rough finish on the control stalks, and scratches on the steering wheel and rear view mirror. One of several problems on the same car.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-atlanta-window-trim-and-lightbar",
+   "car": "C-atlanta-twelve-defects",
+   "issue": "Exterior trim & badges",
+   "state": "GA",
+   "city": "",
+   "delivery_center": "Atlanta, GA",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-31",
+   "found": "First week",
+   "fixed": "Waiting",
+   "part": "Mirrors & side trim",
+   "note": "Damaged or faulty window trim on a passenger door, and chips on the inner edge of the light bar. One of several problems on the same car.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-atlanta-windshield-pitting",
+   "car": "C-atlanta-twelve-defects",
+   "issue": "Glass & windshield",
+   "state": "GA",
+   "city": "",
+   "delivery_center": "Atlanta, GA",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-31",
+   "found": "First week",
+   "fixed": "Waiting",
+   "part": "Windshield",
+   "note": "Windshield has a rough patch that can be felt by hand, either a scratch or a coating. One of several problems on the same car.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-clearcoat-scratch-above-frunk",
+   "car": "S-clearcoat-scratch-above-frunk",
+   "issue": "Scuffs, scratches & dents",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-31",
+   "found": "After delivery",
+   "fixed": "",
+   "part": "Hood",
+   "note": "Clear coat scratch on top of the hood, visible only in direct sun and missed at pickup on a gloomy day.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/comment/19uz4ediuwrib/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-delivered-dirty-outside",
+   "car": "S-delivered-dirty-outside",
+   "issue": "Dirty or not prepped",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-31",
+   "found": "At delivery",
+   "fixed": "Yes",
+   "part": "",
+   "note": "Exterior was not clean at delivery. Rivian had the owner open a detailing request, and the car was cleaned.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/comment/19uz1qh4pbi2r/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
    "id": "S-heat-after-charging",
+   "car": "S-heat-after-charging",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -27,6 +196,7 @@
   },
   {
    "id": "S-heat-after-four-miles",
+   "car": "S-heat-after-four-miles",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -50,6 +220,7 @@
   },
   {
    "id": "S-heat-compressor-a",
+   "car": "S-heat-compressor-a",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -73,6 +244,7 @@
   },
   {
    "id": "S-heat-compressor-b",
+   "car": "S-heat-compressor-b",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -96,6 +268,7 @@
   },
   {
    "id": "S-heat-compressor-c",
+   "car": "S-heat-compressor-c",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -119,6 +292,7 @@
   },
   {
    "id": "S-heat-coolant-valve",
+   "car": "S-heat-coolant-valve",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -142,6 +316,7 @@
   },
   {
    "id": "S-heat-day-after-pickup",
+   "car": "S-heat-day-after-pickup",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -165,6 +340,7 @@
   },
   {
    "id": "S-heat-low-refrigerant",
+   "car": "S-heat-low-refrigerant",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -188,6 +364,7 @@
   },
   {
    "id": "S-heat-road-trip",
+   "car": "S-heat-road-trip",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -211,6 +388,7 @@
   },
   {
    "id": "S-heat-snow-grille",
+   "car": "S-heat-snow-grille",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -234,6 +412,7 @@
   },
   {
    "id": "S-heat-warning-clicking",
+   "car": "S-heat-warning-clicking",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -256,7 +435,104 @@
    "maybe_same_as": ""
   },
   {
+   "id": "S-ssf-refused-paint",
+   "car": "C-ssf-refused",
+   "issue": "Paint defects",
+   "state": "CA",
+   "city": "",
+   "delivery_center": "South San Francisco, CA",
+   "delivery_date": "",
+   "issue_date": "2026-12-30",
+   "reported_date": "2026-12-31",
+   "found": "At delivery",
+   "fixed": "",
+   "part": "Roof",
+   "note": "Burn mark in the paint on the top trim, possibly from a transport strap. The buyer turned the car down.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyae00/going_back_into_the_queue/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-ssf-refused-panels",
+   "car": "C-ssf-refused",
+   "issue": "Panel gaps & alignment",
+   "state": "CA",
+   "city": "",
+   "delivery_center": "South San Francisco, CA",
+   "delivery_date": "",
+   "issue_date": "2026-12-30",
+   "reported_date": "2026-12-31",
+   "found": "At delivery",
+   "fixed": "",
+   "part": "",
+   "note": "Panels did not line up on the left side where three of them meet. The buyer turned the car down.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyae00/going_back_into_the_queue/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-ssf-refused-scuff-marks",
+   "car": "C-ssf-refused",
+   "issue": "Dirty or not prepped",
+   "state": "CA",
+   "city": "",
+   "delivery_center": "South San Francisco, CA",
+   "delivery_date": "",
+   "issue_date": "2026-12-30",
+   "reported_date": "2026-12-31",
+   "found": "At delivery",
+   "fixed": "",
+   "part": "",
+   "note": "Marks in several places that looked like scuffs but polished out. The buyer turned the car down.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyae00/going_back_into_the_queue/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-ssf-refused-seat-seam",
+   "car": "C-ssf-refused",
+   "issue": "Seats",
+   "state": "CA",
+   "city": "",
+   "delivery_center": "South San Francisco, CA",
+   "delivery_date": "",
+   "issue_date": "2026-12-30",
+   "reported_date": "2026-12-31",
+   "found": "At delivery",
+   "fixed": "",
+   "part": "Seats",
+   "note": "Wavy seam on the rear left seat. The buyer turned the car down.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "Post",
+     "ref": "",
+     "url": "https://www.reddit.com/r/RivianR2/comments/1yyae00/going_back_into_the_queue/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
    "id": "S-steering-control-unit-short",
+   "car": "S-steering-control-unit-short",
    "issue": "Steering & suspension",
    "state": "",
    "city": "",
@@ -280,6 +556,7 @@
   },
   {
    "id": "N11788056",
+   "car": "N11788056",
    "issue": "Brakes",
    "state": "TX",
    "city": "Houston",
@@ -303,6 +580,7 @@
   },
   {
    "id": "S-window-two-days-after-pickup",
+   "car": "S-window-two-days-after-pickup",
    "issue": "Window separation",
    "state": "",
    "city": "",
@@ -326,6 +604,7 @@
   },
   {
    "id": "S-window-held-colorado-springs",
+   "car": "S-window-held-colorado-springs",
    "issue": "Window separation",
    "state": "CO",
    "city": "",
@@ -349,6 +628,7 @@
   },
   {
    "id": "N11787979",
+   "car": "N11787979",
    "issue": "Brakes",
    "state": "NV",
    "city": "Las Vegas",
@@ -372,6 +652,7 @@
   },
   {
    "id": "S-window-held-san-diego",
+   "car": "S-window-held-san-diego",
    "issue": "Window separation",
    "state": "CA",
    "city": "",
@@ -395,6 +676,7 @@
   },
   {
    "id": "S-window-within-24-hours",
+   "car": "S-window-within-24-hours",
    "issue": "Window separation",
    "state": "",
    "city": "",
@@ -418,6 +700,7 @@
   },
   {
    "id": "S-glass-scratch-after-window-repair",
+   "car": "C-van-nuys",
    "issue": "Glass & windshield",
    "state": "CA",
    "city": "",
@@ -441,6 +724,7 @@
   },
   {
    "id": "S-window-held-orlando",
+   "car": "S-window-held-orlando",
    "issue": "Window separation",
    "state": "FL",
    "city": "Orlando",
@@ -464,6 +748,7 @@
   },
   {
    "id": "S-window-held-south-san-francisco",
+   "car": "S-window-held-south-san-francisco",
    "issue": "Window separation",
    "state": "CA",
    "city": "",
@@ -487,6 +772,7 @@
   },
   {
    "id": "S-window-held-van-nuys",
+   "car": "C-van-nuys",
    "issue": "Window separation",
    "state": "CA",
    "city": "",
@@ -510,6 +796,7 @@
   },
   {
    "id": "S-window-held-vin-28k",
+   "car": "S-window-held-vin-28k",
    "issue": "Window separation",
    "state": "",
    "city": "",
@@ -533,6 +820,7 @@
   },
   {
    "id": "S-window-held-whole-replacement",
+   "car": "S-window-held-whole-replacement",
    "issue": "Window separation",
    "state": "",
    "city": "",
@@ -556,6 +844,7 @@
   },
   {
    "id": "S-window-performance-dec-23",
+   "car": "S-window-performance-dec-23",
    "issue": "Window separation",
    "state": "",
    "city": "",
@@ -579,6 +868,7 @@
   },
   {
    "id": "N11787317",
+   "car": "N11787317",
    "issue": "Brakes",
    "state": "CO",
    "city": "Superior",
@@ -602,6 +892,7 @@
   },
   {
    "id": "N11787476",
+   "car": "N11787476",
    "issue": "Driver assistance & cameras",
    "state": "NH",
    "city": "Lebanon",
@@ -625,6 +916,7 @@
   },
   {
    "id": "N11788705",
+   "car": "N11788705",
    "issue": "Brakes",
    "state": "CA",
    "city": "San Diego",
@@ -648,6 +940,7 @@
   },
   {
    "id": "N11786701",
+   "car": "N11786701",
    "issue": "Unintended acceleration",
    "state": "IL",
    "city": "Chicago",
@@ -671,6 +964,7 @@
   },
   {
    "id": "S-heat-compressor-nashville",
+   "car": "S-heat-compressor-nashville",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -694,6 +988,7 @@
   },
   {
    "id": "S-held-rocklin-part",
+   "car": "S-held-rocklin-part",
    "issue": "Other",
    "state": "CA",
    "city": "",
@@ -717,6 +1012,7 @@
   },
   {
    "id": "S-held-south-san-francisco-inspection",
+   "car": "S-held-south-san-francisco-inspection",
    "issue": "Other",
    "state": "CA",
    "city": "",
@@ -740,6 +1036,7 @@
   },
   {
    "id": "S-window-held-denver",
+   "car": "S-window-held-denver",
    "issue": "Window separation",
    "state": "CO",
    "city": "",
@@ -763,6 +1060,7 @@
   },
   {
    "id": "S-window-held-louisville",
+   "car": "S-window-held-louisville",
    "issue": "Window separation",
    "state": "CO",
    "city": "",
@@ -786,6 +1084,7 @@
   },
   {
    "id": "S-window-held-orange-county",
+   "car": "S-window-held-orange-county",
    "issue": "Window separation",
    "state": "CA",
    "city": "",
@@ -809,6 +1108,7 @@
   },
   {
    "id": "S-window-held-portland",
+   "car": "S-window-held-portland",
    "issue": "Window separation",
    "state": "OR",
    "city": "",
@@ -832,6 +1132,7 @@
   },
   {
    "id": "S-window-held-roswell",
+   "car": "S-window-held-roswell",
    "issue": "Window separation",
    "state": "GA",
    "city": "",
@@ -855,6 +1156,7 @@
   },
   {
    "id": "S-window-tint-prep",
+   "car": "S-window-tint-prep",
    "issue": "Window separation",
    "state": "",
    "city": "",
@@ -878,6 +1180,7 @@
   },
   {
    "id": "S-window-slumped-at-pickup",
+   "car": "S-window-slumped-at-pickup",
    "issue": "Window separation",
    "state": "",
    "city": "",
@@ -901,6 +1204,7 @@
   },
   {
    "id": "N11784687",
+   "car": "N11784687",
    "issue": "Window separation",
    "state": "CO",
    "city": "Westminster",
@@ -924,6 +1228,7 @@
   },
   {
    "id": "S-window-day-after-delivery",
+   "car": "S-window-day-after-delivery",
    "issue": "Window separation",
    "state": "",
    "city": "",
@@ -947,6 +1252,7 @@
   },
   {
    "id": "S-window-louisville-handover",
+   "car": "S-window-louisville-handover",
    "issue": "Window separation",
    "state": "CO",
    "city": "",
@@ -970,6 +1276,7 @@
   },
   {
    "id": "S-heat-first-cold-day",
+   "car": "S-heat-first-cold-day",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -993,6 +1300,7 @@
   },
   {
    "id": "N11782272",
+   "car": "N11782272",
    "issue": "Unintended acceleration",
    "state": "GA",
    "city": "Atlanta",
@@ -1016,6 +1324,7 @@
   },
   {
    "id": "N11782272-2",
+   "car": "N11782272",
    "issue": "Missing or wrong parts",
    "state": "GA",
    "city": "Atlanta",
@@ -1039,6 +1348,7 @@
   },
   {
    "id": "S-rear-wiper",
+   "car": "S-rear-wiper",
    "issue": "Lights, wipers & visibility",
    "state": "",
    "city": "",
@@ -1062,6 +1372,7 @@
   },
   {
    "id": "S-door-handle-scratch",
+   "car": "C-windshield-leak-car",
    "issue": "Scuffs, scratches & dents",
    "state": "CA",
    "city": "",
@@ -1085,6 +1396,7 @@
   },
   {
    "id": "S-rear-window-update",
+   "car": "S-rear-window-update",
    "issue": "Glass & windshield",
    "state": "",
    "city": "",
@@ -1108,6 +1420,7 @@
   },
   {
    "id": "S-voice-assistant-silent-b",
+   "car": "S-voice-assistant-silent-b",
    "issue": "Software, screens & audio",
    "state": "",
    "city": "",
@@ -1131,6 +1444,7 @@
   },
   {
    "id": "S-voice-assistant-silent-a",
+   "car": "S-voice-assistant-silent-a",
    "issue": "Software, screens & audio",
    "state": "",
    "city": "",
@@ -1154,6 +1468,7 @@
   },
   {
    "id": "N11778999-2",
+   "car": "N11778999",
    "issue": "Panel gaps & alignment",
    "state": "CA",
    "city": "Palo Alto",
@@ -1177,6 +1492,7 @@
   },
   {
    "id": "N11778999-3",
+   "car": "N11778999",
    "issue": "Wheels, tires & alignment",
    "state": "CA",
    "city": "Palo Alto",
@@ -1200,6 +1516,7 @@
   },
   {
    "id": "S-windshield-leak",
+   "car": "C-windshield-leak-car",
    "issue": "Water leaks",
    "state": "CA",
    "city": "",
@@ -1223,6 +1540,7 @@
   },
   {
    "id": "N11778999",
+   "car": "N11778999",
    "issue": "Electrical & shutdowns",
    "state": "CA",
    "city": "Palo Alto",
@@ -1246,6 +1564,7 @@
   },
   {
    "id": "N11778999-4",
+   "car": "N11778999",
    "issue": "Doors & locks",
    "state": "CA",
    "city": "Palo Alto",
@@ -1269,6 +1588,7 @@
   },
   {
    "id": "S-atlanta-paint-and-rear-bumper",
+   "car": "S-atlanta-paint-and-rear-bumper",
    "issue": "Paint defects",
    "state": "GA",
    "city": "Atlanta",
@@ -1292,6 +1612,7 @@
   },
   {
    "id": "S-battery-pack-700-miles",
+   "car": "S-battery-pack-700-miles",
    "issue": "Battery & charging",
    "state": "",
    "city": "",
@@ -1315,6 +1636,7 @@
   },
   {
    "id": "S-shipping-damage-october",
+   "car": "S-shipping-damage-october",
    "issue": "Scuffs, scratches & dents",
    "state": "",
    "city": "",
@@ -1338,6 +1660,7 @@
   },
   {
    "id": "S-interior-rattles-two",
+   "car": "S-interior-rattles-two",
    "issue": "Noises & rattles",
    "state": "",
    "city": "",
@@ -1361,6 +1684,7 @@
   },
   {
    "id": "N11772239",
+   "car": "N11772239",
    "issue": "Lights, wipers & visibility",
    "state": "VA",
    "city": "Fairfax",
@@ -1384,6 +1708,7 @@
   },
   {
    "id": "S-seatback-pop",
+   "car": "S-seatback-pop",
    "issue": "Seats",
    "state": "",
    "city": "",
@@ -1407,6 +1732,7 @@
   },
   {
    "id": "S-battery-fasteners-vin-5k",
+   "car": "S-battery-fasteners-vin-5k",
    "issue": "Battery & charging",
    "state": "",
    "city": "",
@@ -1430,6 +1756,7 @@
   },
   {
    "id": "S-battery-fasteners-august-build",
+   "car": "S-battery-fasteners-august-build",
    "issue": "Battery & charging",
    "state": "",
    "city": "",
@@ -1453,6 +1780,7 @@
   },
   {
    "id": "N11785812",
+   "car": "N11785812",
    "issue": "Unintended acceleration",
    "state": "FL",
    "city": "Miami",
@@ -1476,6 +1804,7 @@
   },
   {
    "id": "S-ac-and-heat-chiller",
+   "car": "S-ac-and-heat-chiller",
    "issue": "AC & heating",
    "state": "",
    "city": "",
@@ -1499,6 +1828,7 @@
   },
   {
    "id": "N11767515",
+   "car": "N11767515",
    "issue": "Unintended acceleration",
    "state": "NC",
    "city": "Asheville",
@@ -1522,6 +1852,7 @@
   },
   {
    "id": "S-florida-door-rattle-and-creak",
+   "car": "C-florida-plant-pickup",
    "issue": "Noises & rattles",
    "state": "FL",
    "city": "",
@@ -1545,6 +1876,7 @@
   },
   {
    "id": "N11765936",
+   "car": "N11765936",
    "issue": "Airbags & seatbelts",
    "state": "AZ",
    "city": "Tempe",
@@ -1568,6 +1900,7 @@
   },
   {
    "id": "N11768472",
+   "car": "N11768472",
    "issue": "Unintended acceleration",
    "state": "NC",
    "city": "Asheville",
@@ -1591,6 +1924,7 @@
   },
   {
    "id": "S-normal-pickup-glovebox",
+   "car": "C-normal-pickup",
    "issue": "Interior & trim",
    "state": "",
    "city": "",
@@ -1614,6 +1948,7 @@
   },
   {
    "id": "S-rear-motor-failure",
+   "car": "S-rear-motor-failure",
    "issue": "Motors & drivetrain",
    "state": "",
    "city": "",
@@ -1637,6 +1972,7 @@
   },
   {
    "id": "S-ac-compressor-florida",
+   "car": "C-florida-plant-pickup",
    "issue": "AC & heating",
    "state": "FL",
    "city": "",
@@ -1660,6 +1996,7 @@
   },
   {
    "id": "N11767594",
+   "car": "N11767594",
    "issue": "Airbags & seatbelts",
    "state": "GA",
    "city": "Decatur",
@@ -1683,6 +2020,7 @@
   },
   {
    "id": "S-would-not-wake",
+   "car": "S-would-not-wake",
    "issue": "Electrical & shutdowns",
    "state": "",
    "city": "",
@@ -1706,6 +2044,7 @@
   },
   {
    "id": "S-battery-module-held",
+   "car": "S-battery-module-held",
    "issue": "Battery & charging",
    "state": "",
    "city": "",
@@ -1729,6 +2068,7 @@
   },
   {
    "id": "S-normal-pickup-audio",
+   "car": "C-normal-pickup",
    "issue": "Software, screens & audio",
    "state": "",
    "city": "",
@@ -1752,6 +2092,7 @@
   },
   {
    "id": "S-normal-pickup-cameras",
+   "car": "C-normal-pickup",
    "issue": "Driver assistance & cameras",
    "state": "",
    "city": "",
@@ -1775,6 +2116,7 @@
   },
   {
    "id": "S-front-bumper-wrong-color",
+   "car": "S-front-bumper-wrong-color",
    "issue": "Missing or wrong parts",
    "state": "",
    "city": "",
@@ -1798,6 +2140,7 @@
   },
   {
    "id": "S-adaptive-headlights-a",
+   "car": "S-adaptive-headlights-a",
    "issue": "Lights, wipers & visibility",
    "state": "",
    "city": "",
@@ -1821,6 +2164,7 @@
   },
   {
    "id": "S-adaptive-headlights-b",
+   "car": "S-adaptive-headlights-b",
    "issue": "Lights, wipers & visibility",
    "state": "",
    "city": "",
@@ -1844,6 +2188,7 @@
   },
   {
    "id": "S-july-pickup-clicking",
+   "car": "C-july-pickup",
    "issue": "Noises & rattles",
    "state": "",
    "city": "",
@@ -1867,6 +2212,7 @@
   },
   {
    "id": "S-july-pickup-gloveboxes",
+   "car": "C-july-pickup",
    "issue": "Interior & trim",
    "state": "",
    "city": "",
@@ -1890,6 +2236,7 @@
   },
   {
    "id": "S-july-pickup-hood-alignment",
+   "car": "C-july-pickup",
    "issue": "Panel gaps & alignment",
    "state": "",
    "city": "",
@@ -1913,6 +2260,7 @@
   },
   {
    "id": "S-july-pickup-scratches",
+   "car": "C-july-pickup",
    "issue": "Scuffs, scratches & dents",
    "state": "",
    "city": "",

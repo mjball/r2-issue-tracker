@@ -4,7 +4,7 @@ A plain website for exploring problems reported on Rivian R2s. Unofficial. No AI
 
 - `site/` is the website: the explorer, the report form, and `data/reports.json`.
 - `scripts/refresh.mjs` is the daily job. It downloads NHTSA's complaint file and rebuilds the data.
-- `data/starting-reports.json` is the one-time starting set, written from news articles that describe single cars. The daily job checks each row.
+- `data/starting-reports.json` is the one-time starting set, written from news articles and Reddit posts that describe single cars. The daily job checks each row.
 - `data/corrections.json` adds facts read in full NHTSA complaints that keywords miss, such as when a problem showed up.
 - `scripts/feeds.mjs` holds the forum and Reddit feeds, which are off.
 - `reddit-app/` is the separate Reddit app.
@@ -40,6 +40,7 @@ New reports have the status **New**. Set it to **Approved** or **Rejected**. Cha
 - **`maybe_same_as`** is filled in when a report looks like an existing one. Merge it, or clear the cell if it is a different car.
 - **Before approving,** check `note` for names or plates. Emails, phone numbers and full VINs are taken out automatically, but rules miss things.
 - **Check `why`.** NHTSA numbers are public, so anyone can type one in. If a report joined a complaint but tells a different story, put the report's own `id` in `entry`.
+- **`car`** is the same for every problem on one car. The site counts cars. If two rows are the same car, copy the `car` value of one into the other.
 - **Spam:** the form takes 300 reports a day, then closes until the next day (UTC). Nothing shows on the site unless you approve it.
 
 If the daily job fails, GitHub emails you and the site keeps its last good data. After three days the page says the update has stopped.

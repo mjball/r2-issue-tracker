@@ -39,7 +39,7 @@ test('nothing is public until approved, and private details never leave', () => 
 test('same car and issue joins one entry; a second issue does not', () => {
   const s = start(); s.post(own()); s.post(own({ note: 'again' })); s.post(own({ issue: 'Brakes' }));
   for (const i of [1, 2, 3]) s.cell(i, 'status', 'Approved');
-  const e = toEntries(s.get()); assert.equal(e.length, 2); assert.equal(e.find(x => x.issue === 'Window separation').sources.length, 2);
+  const e = toEntries(s.get()); assert.equal(e.length, 2); assert.equal(e[0].car, e[1].car); assert.equal(e.find(x => x.issue === 'Window separation').sources.length, 2);
 });
 test('the Colorado window car ends up as one entry', () => {
   const s = start(), load = () => s.post({ action: 'import', token: s.token, rows: [n] });

@@ -23,6 +23,7 @@ function setup() {
   pick('status', ['New', 'Approved', 'Rejected']);
   pick('issue', ISSUES);
   pick('part', PARTS);
+  pick('found', FOUND);
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('TOKEN')) props.setProperty('TOKEN', Utilities.getUuid() + Utilities.getUuid());
   Logger.log('Your SHEET_TOKEN for GitHub: ' + props.getProperty('TOKEN'));
@@ -121,7 +122,7 @@ function addReport_(body) {
     id: 'R' + Utilities.getUuid().slice(0, 8), status: 'New', source: post ? 'Post' : 'Owner', issue: q.issue, state: q.state,
     delivery_center: safe_(q.delivery_center, 60), delivery_date: DATE.test(q.delivery_date) ? q.delivery_date : '',
     issue_date: DATE.test(q.issue_date) ? q.issue_date : '', reported_date: now,
-    found: ['Before handover', 'At delivery', 'After delivery'].indexOf(q.found) < 0 ? '' : q.found,
+    found: FOUND.indexOf(q.found) < 0 ? '' : q.found,
     fixed: ['Yes', 'No', 'Waiting'].indexOf(q.fixed) < 0 ? '' : q.fixed,
     part: PARTS.indexOf(q.part) < 0 ? '' : q.part,
     note: safe_(scrub(q.note), 280), url: post ? safe_(shownUrl(q.url), 400) : '', source_id: url, vin6: vin6, vin_range: vinRange(vin6),

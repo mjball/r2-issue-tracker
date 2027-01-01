@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse, pickFile, deliveredOn } from '../scripts/nhtsa.mjs';
-import { assign, readStarting, toEntries } from '../scripts/build.mjs';
+import { assign, correct, readStarting, toEntries } from '../scripts/build.mjs';
 const { sortIssue, vinRange, cleanUrl, matchReport } = globalThis.R2Rules;
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -80,5 +80,14 @@ test('starting reports are checked before they are used', () => {
 });
 test('the starting reports in this repository are valid', () => readStarting(JSON.parse(read('../data/starting-reports.json'))));
 test('build problems in plain words are told apart', () => {
-  assert.equal(sortIssue('hood misaligned with uneven gaps', ''), 'Panel gaps & alignment'); assert.equal(sortIssue('arrived with a scratched bumper', ''), 'Scuffs, dents & paint'); assert.equal(sortIssue('water leak at the tailgate', ''), 'Water leaks');
+  assert.equal(sortIssue('hood misaligned with uneven gaps', ''), 'Panel gaps & alignment'); assert.equal(sortIssue('arrived with a scratched bumper', ''), 'Scuffs, scratches & dents'); assert.equal(sortIssue('water leak at the tailgate', ''), 'Water leaks');
+});
+test('when a problem showed up comes from the report, then the dates, else it is not known', () => {
+  const { timing } = globalThis.R2Rules, d = (issue_date, found = '') => timing({ found, issue_date, delivery_date: '2026-12-01' });
+  assert.equal(d('2026-12-08'), 'First week'); assert.equal(d('2026-12-09'), 'Later'); assert.equal(d('2026-11-30'), 'Not known'); assert.equal(d(''), 'Not known');
+  assert.equal(d('2026-12-20', 'At delivery'), 'At delivery'); assert.equal(d('2026-12-02', 'After delivery'), 'First week');
+});
+test('one complaint can hold several problems, and the corrections file is valid', () => {
+  const rows = correct([{ id: 'N11778999', source: 'NHTSA', source_id: '11778999', status: 'Approved', issue: 'Electrical & shutdowns', state: 'CA' }], JSON.parse(read('../data/corrections.json')));
+  assert.equal(toEntries(assign([...rows, ...rows])).length, 4); assert.throws(() => correct([{ source_id: '1' }], { 1: { set: { issue: 'Nope' } } }));
 });

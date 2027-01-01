@@ -1,0 +1,61 @@
+{
+ "11778999": {
+  "set": {
+   "found": "Later"
+  },
+  "add": [
+   {
+    "issue": "Panel gaps & alignment",
+    "part": "Tailgate",
+    "found": "At delivery",
+    "fixed": "Yes",
+    "note": "Liftgate was misaligned at delivery and later adjusted by service."
+   },
+   {
+    "issue": "Wheels, tires & alignment",
+    "part": "Wheels",
+    "found": "At delivery",
+    "fixed": "Yes",
+    "note": "Front left wheel was damaged at delivery and replaced."
+   },
+   {
+    "issue": "Doors & locks",
+    "part": "Rear doors",
+    "found": "Later",
+    "issue_date": "2026-11-14",
+    "note": "Rear right door stuck shut from the inside with the child lock off."
+   }
+  ]
+ },
+ "11784687": {
+  "set": {
+   "found": "First week",
+   "part": "Front doors"
+  }
+ },
+ "11785812": {
+  "set": {
+   "found": "First week"
+  }
+ },
+ "11786701": {
+  "set": {
+   "found": "Later"
+  }
+ },
+ "11788705": {
+  "set": {
+   "found": "Later"
+  }
+ },
+ "11782272": {
+  "add": [
+   {
+    "issue": "Missing or wrong parts",
+    "found": "First week",
+    "issue_date": "2026-12-01",
+    "note": "All-weather floor mats fitted at delivery appeared to be stacked on the standard mats, and one held the accelerator down."
+   }
+  ]
+ }
+}

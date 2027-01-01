@@ -5,7 +5,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const opts = (s, list, first) => s.replaceChildren(el('option', { value: '', textContent: first }), ...list.map(v => el('option', { value: v, textContent: v })));
 const FIELDS = ['issue', 'issue_date', 'found', 'fixed', 'part', 'note', 'state', 'delivery_center', 'delivery_date', 'vin6', 'nhtsa_id', 'email', 'url', 'website'];
 let entries = [];
-opts($('issue'), R.ISSUES, 'Choose one'); opts($('part'), R.PARTS, 'Not sure'); opts($('state'), [...STATES, 'Outside the US'], 'Choose one');
+$('issue').replaceChildren(el('option', { value: '', textContent: 'Choose one' }), ...R.GROUPS.map(g => { const o = el('optgroup', { label: g.name }); o.append(...g.issues.map(v => el('option', { value: v, textContent: v }))); return o; }), el('option', { value: 'No problems', textContent: 'No problems' })); opts($('part'), R.PARTS, 'Not sure'); opts($('state'), [...STATES, 'Outside the US'], 'Choose one');
 const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 $('issue_date').max = $('delivery_date').max = today;
 $('closed').hidden = !!SHEET_URL; $('send').disabled = !SHEET_URL;

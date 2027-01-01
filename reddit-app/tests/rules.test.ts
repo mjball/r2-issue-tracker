@@ -12,14 +12,27 @@ test.each([
   ['R2 brake grinding', 'Took delivery last week from the Tempe service center. My brakes are grinding at low speed.', { issue: 'Brakes', state: 'AZ', center: 'Tempe, AZ' }],
   ['Anyone else’s R2 charge port door stuck?', 'Mine won’t close since pickup. I’m in Texas.', { issue: 'Charge port door', state: 'TX', center: '' }],
   ['R2 shut down on the highway', 'Our car went dark and was towed.', { issue: 'Electrical & shutdowns', state: '', center: '' }],
-  ['Paint chip at delivery', 'My R2 had a scratch on the hood and a paint chip. Otherwise great', { issue: 'Scuffs, dents & paint', state: '', center: '' }],
+  ['Paint chip at delivery', 'My R2 had a paint chip on the hood. Otherwise great', { issue: 'Paint defects', state: '', center: '' }],
   ['My R2 has a rattle', 'Constant squeak from the rear.', { issue: 'Noises & rattles', state: '', center: '' }],
   ['My R2 camera is not working', 'Backup camera shows a black image.', { issue: 'Driver assistance & cameras', state: '', center: '' }],
   ['R2 A/C stopped', 'Our AC won’t blow cold. Update: the heater works.', { issue: 'AC & heating', state: '', center: '' }],
   ['R2 panel gaps', 'Picked it up today and the hood is misaligned. Huge gap on the left side.', { issue: 'Panel gaps & alignment', state: '', center: '' }],
   ['My R2 door sits proud', 'It is not flush with the fender.', { issue: 'Panel gaps & alignment', state: '', center: '' }],
-  ['Delivery damage on my R2', 'Scuffs on the bumper and a dent in the rear door.', { issue: 'Scuffs, dents & paint', state: '', center: '' }],
+  ['Delivery damage on my R2', 'Scuffs on the bumper and a dent in the rear door.', { issue: 'Scuffs, scratches & dents', state: '', center: '' }],
   ['My R2 leaks', 'Water leaking from the roof, and the carpet is soaked. Wet carpet again today.', { issue: 'Water leaks', state: '', center: '' }],
+  ['R2 windshield', 'Our windshield had a crack at delivery.', { issue: 'Glass & windshield', state: '', center: '' }],
+  ['My R2 frunk', 'The frunk won’t latch.', { issue: 'Hood & tailgate', state: '', center: '' }],
+  ['My R2 pulls to the left', 'Steady drift on the highway since delivery.', { issue: 'Wheels, tires & alignment', state: '', center: '' }],
+  ['My R2 steering wheel is stuck', 'It won’t adjust.', { issue: 'Steering & suspension', state: '', center: '' }],
+  ['My R2 came without mats', 'Missing floor mats and the charger was missing too.', { issue: 'Missing or wrong parts', state: '', center: '' }],
+  ['My R2 was delivered dirty', 'It arrived filthy.', { issue: 'Dirty or not prepped', state: '', center: '' }],
+  ['My R2 badge', 'The rear badge is peeling and loose, the emblem fell.', { issue: 'Exterior trim & badges', state: '', center: '' }],
+  ['My R2 seat', 'Driver seat stopped moving.', { issue: 'Seats', state: '', center: '' }],
+  ['My R2 motor', 'Rear motor failed and was replaced.', { issue: 'Motors & drivetrain', state: '', center: '' }],
+  ['R2 pickup canceled', 'They canceled my pickup over the driver window, a part is being replaced.', { issue: 'Window separation', state: '', center: '' }],
+  ['My R2 has no heat', 'Lost cabin heat on day two.', { issue: 'AC & heating', state: '', center: '' }],
+  ['R2 power steering', 'Our car lost power steering.', { issue: 'Steering & suspension', state: '', center: '' }],
+  ['My R2 hood', 'The hood and fender don’t line up.', { issue: 'Panel gaps & alignment', state: '', center: '' }],
   // Wording owners used in complaints to NHTSA.
   ['R2 sped up', 'I purchased my R2 in August. My vehicle began accelerating unintentionally.', { issue: 'Unintended acceleration', state: '', center: '' }],
   ['R2 airbag sensor', 'I have an R2 and the passenger airbag sensor does not detect my wife.', { issue: 'Airbags & seatbelts', state: '', center: '' }],
@@ -36,6 +49,8 @@ test.each([
   ['R2 or Model Y?', 'We have a Model Y. Does the R2 have a better screen?'],
   ['My R2 wrap is done', 'We went with satin green and I love how the paint film came out.'],
   ['My R2 road trip', 'I drove 900 miles. Charging was quick and the seats are comfy.'],
+  ['My R2 in the rain', 'Lovely sound of rain on the roof, windows down after.'],
+  ['My R2 wheels', 'Went with the 21 inch wheels and the tires look great.'],
   ['My R1S window fell off', 'Service center is booked out.'],
 ])('leaves alone: %s', (title, body) => expect(typeof invited(title, body)).toBe('string'));
 
@@ -79,3 +94,5 @@ test('PREVIEW.md shows what the app says', async () => {
 });
 
 test('every issue the rules can pick is in the website’s list', () => expect(SORTED_INTO.filter(i => !ISSUES.includes(i))).toEqual([]));
+
+test('the rules can pick every issue except the two that need a person', () => expect(ISSUES.filter(i => !SORTED_INTO.includes(i))).toEqual(['Other', 'No problems']));

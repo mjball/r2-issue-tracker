@@ -1,5 +1,5 @@
 {
- "checked": "2027-01-01T13:55:55.866Z",
+ "checked": "2027-01-01T14:17:03.059Z",
  "nhtsa_complaints": 15,
  "entries": [
   {
@@ -15,6 +15,29 @@
    "fixed": "Yes",
    "part": "",
    "note": "Vents blew cold 30 to 60 minutes after a fast-charging stop. A hard reset restored heat.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://eletric-vehicles.com/rivian/rivian-r2-owners-lose-heat-to-thermal-faults-some-get-new-compressors/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-heat-after-four-miles",
+   "issue": "AC & heating",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-30",
+   "found": "First week",
+   "fixed": "",
+   "part": "",
+   "note": "Heating system warning appeared after four miles in a new car, in late November.",
    "vin_range": "",
    "sources": [
     {
@@ -126,7 +149,7 @@
    "delivery_date": "",
    "issue_date": "",
    "reported_date": "2026-12-30",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "Yes",
    "part": "",
    "note": "Heating fault the day after a November pickup, traced to the heat pump compressor. Heat restored after a later service visit.",
@@ -149,7 +172,7 @@
    "delivery_date": "",
    "issue_date": "",
    "reported_date": "2026-12-30",
-   "found": "After delivery",
+   "found": "Later",
    "fixed": "Yes",
    "part": "",
    "note": "Lost heat after about 45 minutes of driving, two weeks after an early October delivery. Refrigerant was at about half and was topped up.",
@@ -287,7 +310,7 @@
    "delivery_date": "2026-12-24",
    "issue_date": "2026-12-26",
    "reported_date": "2026-12-26",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "",
    "part": "",
    "note": "Reported the same window problem two days after pickup, three hours from the nearest service center.",
@@ -379,7 +402,7 @@
    "delivery_date": "2026-12-03",
    "issue_date": "",
    "reported_date": "2026-12-24",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "Waiting",
    "part": "",
    "note": "Passenger window went sideways within about a day of delivery. Replacement part expected in January.",
@@ -395,7 +418,7 @@
   },
   {
    "id": "S-glass-scratch-after-window-repair",
-   "issue": "Scuffs, dents & paint",
+   "issue": "Glass & windshield",
    "state": "CA",
    "city": "",
    "delivery_center": "Van Nuys, CA",
@@ -609,7 +632,7 @@
    "delivery_date": "",
    "issue_date": "2026-12-21",
    "reported_date": "2026-12-29",
-   "found": "",
+   "found": "Later",
    "fixed": "",
    "part": "",
    "note": "COMPONENT: Service brakes / ABS. Rivian attributes this to a brake system startup fault. No permanent fix is available yet. WHAT HAPPENED: On December 21, 2026, I shifted my Rivian R2 into reverse at home. An ABS warning appeared with a message that braking…",
@@ -632,7 +655,7 @@
    "delivery_date": "",
    "issue_date": "2026-12-18",
    "reported_date": "2026-12-19",
-   "found": "",
+   "found": "Later",
    "fixed": "",
    "part": "",
    "note": "I purchased my Rivian R2 in August 2026. On December 18, 2026, while driving on a tollway during morning rush hour, my vehicle began accelerating unintentionally, reaching speeds exceeding 100 mph. Despite repeatedly applying the brakes, I struggled to slow…",
@@ -665,6 +688,52 @@
      "type": "News",
      "ref": "",
      "url": "https://eletric-vehicles.com/rivian/rivian-r2-owners-lose-heat-to-thermal-faults-some-get-new-compressors/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-held-rocklin-part",
+   "issue": "Other",
+   "state": "CA",
+   "city": "",
+   "delivery_center": "Rocklin, CA",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-18",
+   "found": "Before handover",
+   "fixed": "",
+   "part": "",
+   "note": "December 18 pickup canceled the evening before because a part needed replacing. The part was not named.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://eletric-vehicles.com/rivian/rivian-delays-some-r2-deliveries-to-early-2027-over-window-failures/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-held-south-san-francisco-inspection",
+   "issue": "Other",
+   "state": "CA",
+   "city": "",
+   "delivery_center": "South San Francisco, CA",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-12-18",
+   "found": "Before handover",
+   "fixed": "",
+   "part": "",
+   "note": "December 18 pickup canceled because the car failed inspection. No reason was given.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://eletric-vehicles.com/rivian/rivian-delays-some-r2-deliveries-to-early-2027-over-window-failures/"
     }
    ],
    "maybe_same_as": ""
@@ -839,9 +908,9 @@
    "delivery_date": "",
    "issue_date": "2026-12-10",
    "reported_date": "2026-12-11",
-   "found": "",
+   "found": "First week",
    "fixed": "",
-   "part": "",
+   "part": "Front doors",
    "note": "What component or system failed or malfunctioned, and is it available for inspection upon request? The front passenger door window became detached from its track mechanism, resulting in operational failure. How was your safety or the safety of others put at…",
    "vin_range": "",
    "sources": [
@@ -862,7 +931,7 @@
    "delivery_date": "2026-12-09",
    "issue_date": "2026-12-10",
    "reported_date": "2026-12-23",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "Waiting",
    "part": "Front doors",
    "note": "Front passenger window failed the day after delivery. The window was on backorder and the repair moved from December 15 to January 11.",
@@ -885,7 +954,7 @@
    "delivery_date": "2026-12-09",
    "issue_date": "2026-12-09",
    "reported_date": "2026-12-18",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "",
    "part": "Front doors",
    "note": "Front passenger window failed about an hour after handover in Louisville.",
@@ -946,6 +1015,29 @@
    "maybe_same_as": ""
   },
   {
+   "id": "N11782272-2",
+   "issue": "Missing or wrong parts",
+   "state": "GA",
+   "city": "Atlanta",
+   "delivery_center": "",
+   "delivery_date": "2026-11-25",
+   "issue_date": "2026-12-01",
+   "reported_date": "2026-12-03",
+   "found": "First week",
+   "fixed": "",
+   "part": "",
+   "note": "All-weather floor mats fitted at delivery appeared to be stacked on the standard mats, and one held the accelerator down.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11782272",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
    "id": "S-rear-wiper",
    "issue": "Lights, wipers & visibility",
    "state": "",
@@ -970,7 +1062,7 @@
   },
   {
    "id": "S-door-handle-scratch",
-   "issue": "Scuffs, dents & paint",
+   "issue": "Scuffs, scratches & dents",
    "state": "CA",
    "city": "",
    "delivery_center": "",
@@ -992,6 +1084,121 @@
    "maybe_same_as": ""
   },
   {
+   "id": "S-rear-window-update",
+   "issue": "Glass & windshield",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-11-26",
+   "found": "After delivery",
+   "fixed": "Yes",
+   "part": "Tailgate",
+   "note": "Rear window problems, fixed by a software update.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://riviantrackr.com/news/rivian-2026-41-update/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-voice-assistant-silent-b",
+   "issue": "Software, screens & audio",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-11-25",
+   "found": "After delivery",
+   "fixed": "Yes",
+   "part": "",
+   "note": "Voice assistant did not respond. A software update fixed it.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://riviantrackr.com/news/rivian-2026-41-update/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-voice-assistant-silent-a",
+   "issue": "Software, screens & audio",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-11-24",
+   "found": "After delivery",
+   "fixed": "Yes",
+   "part": "",
+   "note": "Voice assistant did not respond at all on a recently picked up car. A software update fixed it.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://riviantrackr.com/news/rivian-2026-41-update/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11778999-2",
+   "issue": "Panel gaps & alignment",
+   "state": "CA",
+   "city": "Palo Alto",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-11-18",
+   "found": "At delivery",
+   "fixed": "Yes",
+   "part": "Tailgate",
+   "note": "Liftgate was misaligned at delivery and later adjusted by service.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11778999",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "N11778999-3",
+   "issue": "Wheels, tires & alignment",
+   "state": "CA",
+   "city": "Palo Alto",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-11-18",
+   "found": "At delivery",
+   "fixed": "Yes",
+   "part": "Wheels",
+   "note": "Front left wheel was damaged at delivery and replaced.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11778999",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
    "id": "S-windshield-leak",
    "issue": "Water leaks",
    "state": "CA",
@@ -1000,7 +1207,7 @@
    "delivery_date": "2026-09-25",
    "issue_date": "2026-11-18",
    "reported_date": "2026-11-26",
-   "found": "After delivery",
+   "found": "Later",
    "fixed": "No",
    "part": "Windshield",
    "note": "Rain entered the cabin twice after a windshield replacement because the sealant had not cured properly.",
@@ -1023,7 +1230,7 @@
    "delivery_date": "",
    "issue_date": "2026-11-16",
    "reported_date": "2026-11-18",
-   "found": "",
+   "found": "Later",
    "fixed": "",
    "part": "",
    "note": "1. Visit 1 – WO-000002649326 (received October 7, ready October 23, returned October 26; 465 miles) - Unexpected reboots after DC fast charging (about 3 occurrences). Technician found trouble codes; a Rivian engineer identified a firmware bug. Remedy:…",
@@ -1038,8 +1245,31 @@
    "maybe_same_as": ""
   },
   {
+   "id": "N11778999-4",
+   "issue": "Doors & locks",
+   "state": "CA",
+   "city": "Palo Alto",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "2026-11-14",
+   "reported_date": "2026-11-18",
+   "found": "Later",
+   "fixed": "",
+   "part": "Rear doors",
+   "note": "Rear right door stuck shut from the inside with the child lock off.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "NHTSA",
+     "ref": "11778999",
+     "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
    "id": "S-atlanta-paint-and-rear-bumper",
-   "issue": "Scuffs, dents & paint",
+   "issue": "Paint defects",
    "state": "GA",
    "city": "Atlanta",
    "delivery_center": "",
@@ -1061,8 +1291,31 @@
    "maybe_same_as": ""
   },
   {
+   "id": "S-battery-pack-700-miles",
+   "issue": "Battery & charging",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-11-07",
+   "found": "After delivery",
+   "fixed": "Waiting",
+   "part": "",
+   "note": "Critical battery fault at about 700 miles. Waiting for a new battery pack.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://riviantrackr.com/news/rivian-replaced-my-r2-video/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
    "id": "S-shipping-damage-october",
-   "issue": "Scuffs, dents & paint",
+   "issue": "Scuffs, scratches & dents",
    "state": "",
    "city": "",
    "delivery_center": "",
@@ -1079,6 +1332,29 @@
      "type": "News",
      "ref": "",
      "url": "https://riviantrackr.com/news/r2-pickup-canceled-wrong-color-bumper/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-interior-rattles-two",
+   "issue": "Noises & rattles",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-10-20",
+   "found": "After delivery",
+   "fixed": "Yes",
+   "part": "",
+   "note": "Two rattles, one near the rear pillar and one from a front seatback panel. Parts were replaced and both went away.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://carsplain.com/is-the-rivian-r2-a-game-changer-for-the-company/"
     }
    ],
    "maybe_same_as": ""
@@ -1107,24 +1383,70 @@
    "maybe_same_as": ""
   },
   {
-   "id": "S-steering-failure-five-days",
-   "issue": "Steering & suspension",
+   "id": "S-seatback-pop",
+   "issue": "Seats",
    "state": "",
    "city": "",
    "delivery_center": "",
    "delivery_date": "",
    "issue_date": "",
-   "reported_date": "2026-09-29",
+   "reported_date": "2026-10-07",
    "found": "After delivery",
-   "fixed": "Yes",
-   "part": "",
-   "note": "Power steering failed five days after delivery, after a black screen and other warnings. The car was towed and later repaired.",
+   "fixed": "",
+   "part": "Seats",
+   "note": "Popping sound from the seat when leaning back. The owner thinks the seatback fan hits its plastic cover.",
    "vin_range": "",
    "sources": [
     {
      "type": "News",
      "ref": "",
-     "url": "https://www.youtube.com/watch?v=3GP1httPROQ"
+     "url": "https://riviantrackr.com/news/rivian-r2-removes-backrest-seat-ventilation/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-battery-fasteners-vin-5k",
+   "issue": "Battery & charging",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "2026-08-28",
+   "issue_date": "",
+   "reported_date": "2026-09-30",
+   "found": "Later",
+   "fixed": "Waiting",
+   "part": "",
+   "note": "Owner told to stop driving for a battery pack fastener inspection. The car was towed.",
+   "vin_range": "5,000s",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://eletric-vehicles.com/rivian/rivian-says-only-14-r2s-hit-by-high-voltage-fastener-inspections/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-battery-fasteners-august-build",
+   "issue": "Battery & charging",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-09-27",
+   "found": "Later",
+   "fixed": "Waiting",
+   "part": "",
+   "note": "Owner told to park the car for a high-voltage fastener inspection about two weeks into ownership. The car was towed.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://eletric-vehicles.com/rivian/rivian-tells-some-r2-owners-to-stop-driving-pending-high-voltage-checks/"
     }
    ],
    "maybe_same_as": ""
@@ -1138,7 +1460,7 @@
    "delivery_date": "",
    "issue_date": "2026-09-25",
    "reported_date": "2026-12-16",
-   "found": "",
+   "found": "First week",
    "fixed": "",
    "part": "",
    "note": "On XXX, my brand-new 2027 Rivian R2 was involved in a serious crash on the eighth floor of a parking garage in [XXX], after only six days of ownership and approximately 400 miles. I have serious concerns that the vehicle may have experienced unintended…",
@@ -1148,6 +1470,29 @@
      "type": "NHTSA",
      "ref": "11785812",
      "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-ac-and-heat-chiller",
+   "issue": "AC & heating",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-09-24",
+   "found": "First week",
+   "fixed": "Waiting",
+   "part": "",
+   "note": "No hot or cold air about a week after pickup. Service found a fault in the chiller and ordered the part.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://riviantrackr.com/news/rivian-r2-ac-failure/"
     }
    ],
    "maybe_same_as": ""
@@ -1171,6 +1516,29 @@
      "type": "NHTSA",
      "ref": "11767515",
      "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-florida-door-rattle-and-creak",
+   "issue": "Noises & rattles",
+   "state": "FL",
+   "city": "",
+   "delivery_center": "Normal, IL",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-09-11",
+   "found": "After delivery",
+   "fixed": "No",
+   "part": "",
+   "note": "Driver's door rattle that service could not fix, and a creak from the passenger wheel well when it rains.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://riviantrackr.com/news/rivian-r2-5000-miles/"
     }
    ],
    "maybe_same_as": ""
@@ -1222,15 +1590,38 @@
    "maybe_same_as": "N11767515"
   },
   {
+   "id": "S-normal-pickup-glovebox",
+   "issue": "Interior & trim",
+   "state": "",
+   "city": "",
+   "delivery_center": "Normal, IL",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-08-24",
+   "found": "First week",
+   "fixed": "",
+   "part": "Dashboard & screens",
+   "note": "Glovebox would not close and lock, on the same car as the blind spot camera and subwoofer faults.",
+   "vin_range": "1,000s",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://carbage.online/rivian-r2-build-quality-charging-issues-qc/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
    "id": "S-rear-motor-failure",
-   "issue": "Other",
+   "issue": "Motors & drivetrain",
    "state": "",
    "city": "",
    "delivery_center": "",
    "delivery_date": "",
    "issue_date": "",
    "reported_date": "2026-08-24",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "",
    "part": "",
    "note": "Rear drive motor failed completely and needed a full replacement.",
@@ -1253,7 +1644,7 @@
    "delivery_date": "",
    "issue_date": "2026-08-22",
    "reported_date": "2026-10-04",
-   "found": "After delivery",
+   "found": "Later",
    "fixed": "Waiting",
    "part": "",
    "note": "AC blew warm air. The compressor was replaced, problems continued, and Rivian agreed to replace the car.",
@@ -1299,7 +1690,7 @@
    "delivery_date": "",
    "issue_date": "",
    "reported_date": "2026-08-20",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "Waiting",
    "part": "",
    "note": "Car would not wake up a day after delivery and was towed. Rivian ordered a replacement control module.",
@@ -1345,7 +1736,7 @@
    "delivery_date": "",
    "issue_date": "",
    "reported_date": "2026-07-27",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "",
    "part": "",
    "note": "Trunk subwoofer blown and microphone distorted on calls, noticed on the drive home from factory pickup.",
@@ -1368,7 +1759,7 @@
    "delivery_date": "",
    "issue_date": "",
    "reported_date": "2026-07-27",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "",
    "part": "",
    "note": "Blind spot cameras stuttered and cut out on the drive home from factory pickup. Restarting did not help.",
@@ -1384,7 +1775,7 @@
   },
   {
    "id": "S-front-bumper-wrong-color",
-   "issue": "Scuffs, dents & paint",
+   "issue": "Missing or wrong parts",
    "state": "",
    "city": "",
    "delivery_center": "",
@@ -1401,6 +1792,52 @@
      "type": "News",
      "ref": "",
      "url": "https://riviantrackr.com/news/r2-pickup-canceled-wrong-color-bumper/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-adaptive-headlights-a",
+   "issue": "Lights, wipers & visibility",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-07-10",
+   "found": "After delivery",
+   "fixed": "Waiting",
+   "part": "",
+   "note": "Adaptive headlights and automatic high beams did not work. Service said a software update would fix it.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://eletric-vehicles.com/rivian/rivian-tells-r2-owners-adaptive-headlight-bug-to-be-fixed-in-next-ota/"
+    }
+   ],
+   "maybe_same_as": ""
+  },
+  {
+   "id": "S-adaptive-headlights-b",
+   "issue": "Lights, wipers & visibility",
+   "state": "",
+   "city": "",
+   "delivery_center": "",
+   "delivery_date": "",
+   "issue_date": "",
+   "reported_date": "2026-07-10",
+   "found": "After delivery",
+   "fixed": "Waiting",
+   "part": "",
+   "note": "Adaptive headlights did not work in any setting, on a car with under 1,000 miles.",
+   "vin_range": "",
+   "sources": [
+    {
+     "type": "News",
+     "ref": "",
+     "url": "https://eletric-vehicles.com/rivian/rivian-tells-r2-owners-adaptive-headlight-bug-to-be-fixed-in-next-ota/"
     }
    ],
    "maybe_same_as": ""
@@ -1437,7 +1874,7 @@
    "delivery_date": "",
    "issue_date": "",
    "reported_date": "2026-07-02",
-   "found": "After delivery",
+   "found": "First week",
    "fixed": "",
    "part": "Dashboard & screens",
    "note": "Center glovebox stuck shut and passenger glovebox would not close, noticed the night of pickup.",
@@ -1476,7 +1913,7 @@
   },
   {
    "id": "S-july-pickup-scratches",
-   "issue": "Scuffs, dents & paint",
+   "issue": "Scuffs, scratches & dents",
    "state": "",
    "city": "",
    "delivery_center": "",

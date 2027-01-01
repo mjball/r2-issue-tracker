@@ -5,6 +5,7 @@ A plain website for exploring problems reported on Rivian R2s. Unofficial. No AI
 - `site/` is the website: the explorer, the report form, and `data/reports.json`.
 - `scripts/refresh.mjs` is the daily job. It downloads NHTSA's complaint file and rebuilds the data.
 - `data/starting-reports.json` is the one-time starting set, written from news articles that describe single cars. The daily job checks each row.
+- `data/corrections.json` adds facts read in full NHTSA complaints that keywords miss, such as when a problem showed up.
 - `scripts/feeds.mjs` holds the forum and Reddit feeds, which are off.
 - `reddit-app/` is the separate Reddit app.
 - `sheet/` is the script for the private Google Sheet that stores owner reports.

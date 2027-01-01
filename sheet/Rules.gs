@@ -2,19 +2,29 @@
 // Plain script on purpose. The web page, the daily job and the Google Sheet all use this same file.
 // (tests/rules.test.mjs checks that sheet/Rules.gs is an exact copy.)
 
-// How the car was put together and handed over. The first three are what the site leads with.
-var BUILD_ISSUES = [
-  'Window separation', 'Panel gaps & alignment', 'Scuffs, dents & paint', 'Doors & locks', 'Charge port door',
-  'Interior & trim', 'Noises & rattles', 'Water leaks',
+// Anything a quality check could catch on a new car, by area.
+var GROUPS = [
+  { name: 'Body and paint', issues: ['Panel gaps & alignment', 'Paint defects', 'Scuffs, scratches & dents', 'Exterior trim & badges'] },
+  { name: 'Glass, doors and seals', issues: ['Window separation', 'Glass & windshield', 'Doors & locks', 'Hood & tailgate', 'Charge port door', 'Water leaks'] },
+  { name: 'Interior', issues: ['Interior & trim', 'Seats', 'Noises & rattles'] },
+  { name: 'Wheels and driving', issues: ['Wheels, tires & alignment', 'Steering & suspension', 'Brakes', 'Motors & drivetrain', 'Unintended acceleration'] },
+  { name: 'Electronics and comfort', issues: ['Software, screens & audio', 'Driver assistance & cameras', 'Electrical & shutdowns', 'Battery & charging', 'Lights, wipers & visibility', 'AC & heating', 'Airbags & seatbelts'] },
+  { name: 'Handover', issues: ['Missing or wrong parts', 'Dirty or not prepped'] },
+  { name: 'Other', issues: ['Other'] },
 ];
-// How the car works.
-var SYSTEM_ISSUES = [
-  'Brakes', 'Unintended acceleration', 'Airbags & seatbelts', 'Driver assistance & cameras', 'Electrical & shutdowns',
-  'Battery & charging', 'Steering & suspension', 'AC & heating', 'Software, screens & audio', 'Lights, wipers & visibility', 'Other',
-];
-var ISSUES = BUILD_ISSUES.concat(SYSTEM_ISSUES, ['No problems']);
+var ISSUES = GROUPS.reduce(function (all, g) { return all.concat(g.issues); }, []).concat(['No problems']);
+function groupOf(issue) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].issues.indexOf(issue) >= 0) return GROUPS[i].name; return ''; }
 // Where on the car. Optional.
-var PARTS = ['Hood', 'Front bumper', 'Fenders', 'Windshield', 'Front doors', 'Rear doors', 'Roof', 'Tailgate', 'Rear bumper', 'Wheels', 'Seats', 'Dashboard & screens', 'Elsewhere'];
+var PARTS = ['Hood', 'Frunk', 'Front bumper', 'Fenders', 'Windshield', 'Front doors', 'Rear doors', 'Mirrors & side trim', 'Roof', 'Tailgate', 'Rear bumper', 'Charge port', 'Wheels', 'Underbody', 'Seats', 'Dashboard & screens', 'Elsewhere'];
+
+// When the problem showed up. "After delivery" is kept for reports that do not say how long after.
+var FOUND = ['Before handover', 'At delivery', 'First week', 'Later', 'After delivery'];
+// The same, worked out from the dates when the report does not say. Seven days or less counts as the first week.
+function timing(e) {
+  if (FOUND.indexOf(e.found) >= 0 && e.found !== 'After delivery') return e.found;
+  var days = e.issue_date && e.delivery_date ? (Date.parse(e.issue_date) - Date.parse(e.delivery_date)) / 864e5 : NaN;
+  return days >= 0 ? (days <= 7 ? 'First week' : 'Later') : 'Not known';
+}
 
 // First rule that matches wins. `text` is the description, `parts` is NHTSA's own component list.
 var ISSUE_RULES = [
@@ -32,8 +42,11 @@ var ISSUE_RULES = [
   { issue: 'Doors & locks', parts: /LATCHES|LOCKS/i },
   { issue: 'Water leaks', text: /water (leak|intrusion)|leak\w*[^.]{0,30}\b(rain|car ?wash|sunroof|cabin)/i },
   { issue: 'Panel gaps & alignment', text: /panel gap|misalign|(hood|door|tailgate|liftgate|fender|panel)s?\b[^.]{0,40}\b(not aligned|uneven|gaps?)\b/i },
-  { issue: 'Scuffs, dents & paint', text: /\b(scratch\w*|scuff\w*|dent(s|ed)?|paint\w*|chipped)\b/i },
-  { issue: 'Panel gaps & alignment', parts: /STRUCTURE/i },
+  { issue: 'Scuffs, scratches & dents', text: /\b(scratch\w*|scuff\w*|dent(s|ed)?)\b/i },
+  { issue: 'Paint defects', text: /\b(paint\w*|orange peel|clear ?coat|overspray)\b/i },
+  { issue: 'Wheels, tires & alignment', parts: /WHEELS|TIRES/i },
+  { issue: 'Motors & drivetrain', parts: /POWER TRAIN|ENGINE/i },
+  { issue: 'Seats', parts: /SEATS/i },
 ];
 
 function sortIssue(text, parts) {
@@ -117,7 +130,7 @@ function likeness(a, b) {
 var FLAG_AT = 3;
 
 // Decide what to do with a new row, given the rows already stored.
-//   same  = this exact source is already stored, drop it (one post may describe two issues, so posts also compare the issue)
+//   same  = this exact source is already stored, drop it (one post or complaint may describe two issues)
 //   merge = certainly the same car and issue, join that entry
 //   flag  = probably the same, keep separate and ask a person
 //   new   = nothing like it
@@ -127,7 +140,7 @@ function matchReport(row, rows) {
   for (i = 0; i < rows.length; i++) {
     r = rows[i];
     if (row.source_id && row.source === r.source && String(row.source_id) === String(r.source_id)
-      && (row.source !== 'Post' || row.issue === r.issue)) return { kind: 'same', entry: r.entry };
+      && (row.source === 'Post' ? row.issue === r.issue : row.id === r.id)) return { kind: 'same', entry: r.entry };
   }
   for (i = 0; i < live.length; i++) {
     r = live[i];
@@ -154,6 +167,8 @@ function rising(entries, today) {
 // The date used for trends. A news article can describe many older cases, so its own date would show a false spike.
 function trendDate(e) {
   var news = (e.sources || []).length && e.sources.every(function (s) { return s.type === 'News'; });
+  var t = timing(e);
+  if (t === 'Before handover' || t === 'At delivery') return e.delivery_date || e.issue_date || '';
   return e.issue_date || (news ? '' : e.reported_date) || '';
 }
 
@@ -171,5 +186,5 @@ function recent(entries, today) {
 }
 
 if (typeof globalThis !== 'undefined') {
-  globalThis.R2Rules = { ISSUES: ISSUES, BUILD_ISSUES: BUILD_ISSUES, SYSTEM_ISSUES: SYSTEM_ISSUES, PARTS: PARTS, sortIssue: sortIssue, vinRange: vinRange, cleanUrl: cleanUrl, shownUrl: shownUrl, scrub: scrub, likeness: likeness, matchReport: matchReport, rising: rising, recent: recent, trendDate: trendDate, FLAG_AT: FLAG_AT };
+  globalThis.R2Rules = { ISSUES: ISSUES, GROUPS: GROUPS, groupOf: groupOf, PARTS: PARTS, FOUND: FOUND, timing: timing, sortIssue: sortIssue, vinRange: vinRange, cleanUrl: cleanUrl, shownUrl: shownUrl, scrub: scrub, likeness: likeness, matchReport: matchReport, rising: rising, recent: recent, trendDate: trendDate, FLAG_AT: FLAG_AT };
 }

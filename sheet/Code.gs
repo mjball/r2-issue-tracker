@@ -3,9 +3,9 @@
 // Paste this and Rules.gs into Extensions > Apps Script, run setup() once, then deploy as a web app.
 
 var COLUMNS = ['status', 'entry', 'maybe_same_as', 'why', 'source', 'issue', 'state', 'city', 'delivery_center', 'delivery_date',
-  'issue_date', 'reported_date', 'found', 'fixed', 'part', 'note', 'url', 'vin_range', 'id', 'source_id', 'nhtsa_id', 'vin11', 'vin6', 'email'];
+  'issue_date', 'reported_date', 'found', 'fixed', 'part', 'note', 'url', 'vin_range', 'id', 'car', 'source_id', 'nhtsa_id', 'vin11', 'vin6', 'email'];
 // Only these ever leave the sheet. vin6, vin11, email and nhtsa_id are not in the list on purpose.
-var PUBLIC = ['id', 'entry', 'maybe_same_as', 'status', 'source', 'source_id', 'url', 'issue', 'state', 'city', 'delivery_center',
+var PUBLIC = ['id', 'car', 'entry', 'maybe_same_as', 'status', 'source', 'source_id', 'url', 'issue', 'state', 'city', 'delivery_center',
   'delivery_date', 'issue_date', 'reported_date', 'found', 'fixed', 'part', 'note', 'vin_range'];
 var MAX_REPORTS_A_DAY = 300;
 
@@ -61,6 +61,9 @@ function place_(row, rows) {
   row.entry = m.kind === 'merge' ? m.entry : row.id;
   row.maybe_same_as = m.kind === 'flag' ? m.entry : '';
   row.why = m.why || '';
+  // The same VIN digits mean the same car, also when the problem is a different one.
+  var twin = row.vin6 && rows.filter(function (r) { return r.vin6 === row.vin6 && r.status !== 'Rejected'; })[0];
+  row.car = (twin && twin.car) || row.car || row.id;
   return m;
 }
 

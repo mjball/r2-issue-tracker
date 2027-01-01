@@ -34,12 +34,14 @@ const show = (d, v) => d.show ? d.show(v) : v;
 let all = [], mentions = [], today = '', limit = PAGE, side = 'center', axis = 'happened';
 const on = {}; // active filters, key -> value; `q` is the search box
 
-const matches = (e, skip) => (skip === 'when' || VIEWS[on.when ?? ''](e)) && DIMS.every(d => d.key === skip || !on[d.key] || d.get(e).includes(on[d.key]))
+// Every count on the page is cars, so one car with ten problems counts once.
+const cars = list => new Set(list.map(e => e.car)).size, some = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+const matches = (e, skip) => (skip === 'when' || VIEWS[on.when ?? ''](e)) && (!on.car || e.car === on.car) && DIMS.every(d => d.key === skip || !on[d.key] || d.get(e).includes(on[d.key]))
   && (!on.q || [e.note, e.city, e.issue, e.id, ...e.sources.map(s => s.ref)].join(' ').toLowerCase().includes(on.q.toLowerCase()));
 function tally(list, d) {
   const m = new Map();
-  for (const e of list) for (const v of d.get(e)) if (v) m.set(v, (m.get(v) ?? 0) + 1);
-  return [...m].sort(d.sort ? (a, b) => d.sort(a[0], b[0]) : (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  for (const e of list) for (const v of d.get(e)) if (v) { if (!m.has(v)) m.set(v, new Set()); m.get(v).add(e.car); }
+  return [...m].map(([v, s]) => [v, s.size]).sort(d.sort ? (a, b) => d.sort(a[0], b[0]) : (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 function set(key, v) { if (v) on[key] = v; else delete on[key]; limit = PAGE; draw(); }
 
@@ -60,16 +62,16 @@ function drawFilters() {
 // Everything here ignores its own filter, so the other rows stay visible to compare and click.
 const caught = e => e.found === 'Before handover';
 function views() {
-  const list = all.filter(e => matches(e, 'when')), n = k => list.filter(VIEWS[k]).length, t = k => list.filter(e => timing(e) === k).length;
+  const list = all.filter(e => matches(e, 'when')), n = k => cars(list.filter(VIEWS[k])), t = k => cars(list.filter(e => timing(e) === k));
   $('views').replaceChildren(...[['', 'At delivery or in the first week', `${t('Before handover')} stopped before handover, ${t('At delivery')} at delivery, ${t('First week')} in the first week`],
-    ['later', 'Later', 'After the first week'], ['unknown', 'Not known', 'The report does not say when'], ['all', 'All reports', 'Everything in the catalog']].map(([k, name, say]) => {
+    ['later', 'Later', 'After the first week'], ['unknown', 'Not known', 'The report does not say when'], ['all', 'All cars', 'Everything in the catalog']].map(([k, name, say]) => {
     const b = el('button', { type: 'button', className: 'view', id: 'v-' + k }, el('b', { textContent: n(k) }), el('strong', { textContent: name }), el('span', { textContent: say }));
     b.setAttribute('aria-pressed', (on.when ?? '') === k); b.onclick = () => set('when', k); return b;
   }));
   const now = all.filter(e => matches(e, 'area'));
   for (const m of document.querySelectorAll('.mark')) {
     const a = m.dataset.area, t = m.querySelector('text'); t.dataset.name ??= t.textContent;
-    t.textContent = `${t.dataset.name} ${now.filter(e => R2Rules.groupOf(e.issue) === a).length}`; m.classList.toggle('on', on.area === a);
+    t.textContent = `${t.dataset.name} ${cars(now.filter(e => R2Rules.groupOf(e.issue) === a))}`; m.classList.toggle('on', on.area === a);
   }
 }
 
@@ -83,19 +85,19 @@ function steps(list) {
 }
 function trends() {
   const d = dim(axis), list = all.filter(e => matches(e, 'issue')), cols = steps(list), up = new Map(R2Rules.recent(list, today).map(x => [x.issue, x]));
-  const count = (k, c) => list.filter(e => e.issue === k && d.get(e)[0] === c).length;
+  const count = (k, c) => cars(list.filter(e => e.issue === k && d.get(e)[0] === c));
   const used = new Set(list.map(e => e.issue)), top = Math.max(1, ...[...used].flatMap(k => cols.map(c => count(k, c))));
   const short = (c, i) => { if (axis === 'vin') return c.replace(',000s', 'k').replace('Under 1,000', '0k'); return i && !c.endsWith('-01') ? MON[+c.slice(5) - 1] : `${MON[+c.slice(5) - 1]} ’${c.slice(2, 4)}`; };
   const every = Math.ceil(cols.length / (innerWidth < 620 ? 7 : 12));
   const row = k => {
-    const n = list.filter(e => e.issue === k).length, r = up.get(k) ?? { now: 0, before: 0 };
+    const n = cars(list.filter(e => e.issue === k)), r = up.get(k) ?? { now: 0, before: 0 };
     const bits = cols.map(c => { const v = count(k, c), i = el('i', { className: v ? '' : 'z', title: `${k}, ${show(d, c)}: ${v}` }); i.style.setProperty('--h', `${v / top * 100}%`); return i; });
     const dated = cols.some(c => count(k, c)), plot = dated ? el('span', { className: 'cols' }, ...bits) : el('span', { className: 'nodate', textContent: { happened: 'No dates given', delivered: 'No delivery dates given', vin: 'No VIN ranges given' }[axis] }); plot.setAttribute('aria-hidden', 'true');
-    const b = el('button', { type: 'button', className: 'trend trow', id: 't-' + k }, el('span', { className: 'n', textContent: k }), plot, el('b', {}, String(n), el('span', { className: 'sr', textContent: ' reports in total,' })),
+    const b = el('button', { type: 'button', className: 'trend trow', id: 't-' + k }, el('span', { className: 'n', textContent: k }), plot, el('b', {}, String(n), el('span', { className: 'sr', textContent: ' cars in total,' })),
       el('span', { className: 'r' + (r.now >= 3 && r.now >= 2 * r.before ? ' up' : '') }, r.now ? `+${r.now}` : '0', el('span', { className: 'sr', textContent: ' in the last 30 days' })));
     b.setAttribute('aria-pressed', on.issue === k); b.onclick = () => set('issue', on.issue === k ? '' : k); return b;
   };
-  const size = k => list.filter(e => e.issue === k).length, sum = g => g.issues.reduce((n, k) => n + size(k), 0);
+  const size = k => cars(list.filter(e => e.issue === k)), sum = g => cars(list.filter(e => g.issues.includes(e.issue)));
   const groups = R2Rules.GROUPS.filter(sum).sort((a, b) => (a.name === 'Other') - (b.name === 'Other') || sum(b) - sum(a));
   const none = R2Rules.ISSUES.filter(k => k !== 'No problems' && !all.some(e => e.issue === k));
   $('none').textContent = none.length ? `In the catalog, with no reports yet: ${none.join('; ')}.` : '';
@@ -104,31 +106,31 @@ function trends() {
   const th = el('div', { className: 'trend thead' }, ...['Issue', show0(), 'Total', '30 days'].map(t => el('span', { textContent: t }))); th.setAttribute('aria-hidden', 'true');
   $('trend').replaceChildren(th, ...groups.flatMap(g => [el('h3', { className: 'group' }, g.name, el('span', { textContent: sum(g) })), ...g.issues.filter(k => used.has(k)).sort((a, b) => size(b) - size(a)).map(row)]), ax);
   if (!groups.length) $('trend').replaceChildren(el('p', { className: 'blank', textContent: 'No reports match these filters.' }));
-  $('trend-sub').textContent = { happened: 'Reports per month. Select an issue to filter the page.', delivered: 'Reports by the month the car was delivered.', vin: 'Reports per 1,000 VINs, in build order. A cluster can point to one production batch.' }[axis];
+  $('trend-sub').textContent = { happened: 'Cars per month. Select an issue to filter the page.', delivered: 'Cars by the month they were delivered.', vin: 'Cars per 1,000 VINs, in build order. A cluster can point to one production batch.' }[axis];
   const blank = list.filter(e => !d.get(e)[0]).length;
-  $('trend-foot').textContent = blank ? `${blank} of ${list.length} reports do not give the ${{ vin: 'VIN range', delivered: 'delivery date', happened: 'date it happened' }[axis]}, so they are in the totals but not in the columns${axis === 'happened' ? ' or the 30-day count' : ''}.` : '';
+  $('trend-foot').textContent = blank ? `${blank} of ${list.length} problems do not give the ${{ vin: 'VIN range', delivered: 'delivery date', happened: 'date it happened' }[axis]}, so they are in the totals but not in the columns${axis === 'happened' ? ' or the 30-day count' : ''}.` : '';
   $('axis').replaceChildren(...[['happened', 'Month'], ['delivered', 'Delivery month'], ['vin', 'VIN range']].map(([k, t]) => { const b = el('button', { type: 'button', id: 'a-' + k, textContent: t }); b.setAttribute('aria-pressed', axis === k); b.onclick = () => { axis = k; draw(); }; return b; }));
 }
 const show0 = () => axis === 'vin' ? 'By VIN range' : 'By month';
 
 function bars() {
   const d = dim(side), rows = tally(all.filter(e => matches(e, d.key)), d), kept = rows.filter(r => r[1] >= (d.min ?? 1) || on[d.key] === r[0]);
-  const top = Math.max(1, ...kept.map(r => r[1])), blank = all.filter(e => matches(e, d.key) && !d.get(e).some(Boolean)).length, held = rows.length - kept.length;
+  const top = Math.max(1, ...kept.map(r => r[1])), blank = cars(all.filter(e => matches(e, d.key) && !d.get(e).some(Boolean))), held = rows.length - kept.length;
   $('side-title').textContent = { center: 'By delivery center', part: 'By part of the car', found: 'By when it showed up', area: 'By area', fixed: 'Fixed or not', source: 'By source' }[side];
   const out = kept.slice(0, 12).map(([v, n]) => {
     const i = el('i'); i.style.width = `${n / top * 100}%`;
     const b = el('button', { className: 'bar', type: 'button', id: `b-${d.key}-${v}` }, el('span', { textContent: show(d, v) }), el('span', {}, i), el('b', { textContent: n }));
     b.setAttribute('aria-pressed', on[d.key] === v); b.onclick = () => set(d.key, on[d.key] === v ? '' : v); return b;
   });
-  if (!kept.length) { const p = el('p', { textContent: held ? `No center has ${d.min} reports yet, which is too few to compare fairly. ` : 'No report says this yet. Owners are the best source for it. ' }); p.append(el('a', { href: 'report.html', textContent: 'Add a report' })); out.push(el('div', { className: 'blank' }, p)); }
-  const say = []; if (held && kept.length) say.push(`${held} more with fewer than ${d.min} reports.`); if (blank && kept.length) say.push(`${blank} ${blank === 1 ? 'report does' : 'reports do'} not say.`);
+  if (!kept.length) { const p = el('p', { textContent: held ? `No center has ${d.min} cars here yet, which is too few to compare fairly. ` : 'No report says this yet. Owners are the best source for it. ' }); p.append(el('a', { href: 'report.html', textContent: 'Add a report' })); out.push(el('div', { className: 'blank' }, p)); }
+  const say = []; if (held && kept.length) say.push(`${held} more with fewer than ${d.min} cars.`); if (blank && kept.length) say.push(`Not given for ${some(blank, 'car')}.`);
   if (say.length) out.push(el('p', { className: 'dim small foot', textContent: say.join(' ') }));
   $('bars').replaceChildren(...out);
 }
 
 function cross(list) {
   const r = dim('issue'), c = dim($('across').value), cols = tally(list, c).filter(x => x[1] >= (c.min ?? 1)).map(x => x[0]), rows = tally(list, r);
-  const count = (a, b) => list.filter(e => r.get(e).includes(a) && c.get(e).includes(b)).length;
+  const count = (a, b) => cars(list.filter(e => r.get(e).includes(a) && c.get(e).includes(b)));
   const top = Math.max(1, ...rows.flatMap(([a]) => cols.map(b => count(a, b))));
   if (!cols.length) return $('cross').replaceChildren(el('tbody', {}, el('tr', {}, el('td', { textContent: 'Not enough data yet for this comparison.' }))));
   $('cross').replaceChildren(
@@ -143,13 +145,13 @@ function cross(list) {
 function map() {
   const d = dim('state'), n = new Map(tally(all.filter(e => matches(e, 'state')), d)), top = Math.max(1, ...n.values());
   $('map').replaceChildren(...TILES.map(([s, x, y]) => {
-    const c = n.get(s) ?? 0, t = el(c ? 'button' : 'span', { className: c ? (c / top > .6 && top > 2 ? 'tile on deep' : 'tile on') : 'tile' }, s, ...(c ? [el('b', { textContent: c }), el('span', { className: 'sr', textContent: c === 1 ? ' report' : ' reports' })] : []));
+    const c = n.get(s) ?? 0, t = el(c ? 'button' : 'span', { className: c ? (c / top > .6 && top > 2 ? 'tile on deep' : 'tile on') : 'tile' }, s, ...(c ? [el('b', { textContent: c }), el('span', { className: 'sr', textContent: c === 1 ? ' car' : ' cars' })] : []));
     t.style.gridArea = `${y + 1} / ${x + 1}`;
     if (c) { t.type = 'button'; t.id = 'm-' + s; t.style.setProperty('--a', top > 2 ? `${c / top > .6 ? 100 : 14 + 30 * c / top}%` : '24%'); t.setAttribute('aria-pressed', on.state === s); t.onclick = () => set('state', on.state === s ? '' : s); }
     return t;
   }));
-  const blank = all.filter(e => matches(e, 'state') && !TILES.some(t => t[0] === e.state)).length;
-  $('map-foot').textContent = `NHTSA complaints use the owner's home state.${blank ? ` ${blank} ${blank === 1 ? 'report gives' : 'reports give'} no US state.` : ''}`;
+  const blank = cars(all.filter(e => matches(e, 'state') && !TILES.some(t => t[0] === e.state)));
+  $('map-foot').textContent = `NHTSA complaints use the owner's home state.${blank ? ` No US state is given for ${some(blank, 'car')}.` : ''}`;
 }
 
 const link = (href, words) => /^https:\/\//.test(href) ? el('a', { href, textContent: words, rel: 'noopener nofollow ugc' }) : words;
@@ -174,6 +176,8 @@ function report(e) {
   if (caught(e)) left.append(el('span', { className: 'tag', textContent: 'Stopped before handover' }));
   if (timing(e) === 'Not known') left.append(el('span', { className: 'tag dim', textContent: 'Timing not known' }));
   if (e.maybe_same_as) left.append(el('span', { className: 'tag', textContent: `Possible duplicate of ${e.maybe_same_as.replace(/^N(?=\d)/, 'NHTSA ')}` }));
+  const more = all.filter(x => x.car === e.car).length - 1;
+  if (more && on.car !== e.car) { const b = el('button', { type: 'button', className: 'same', textContent: `${more} more ${more === 1 ? 'problem' : 'problems'} on this car` }); b.onclick = () => { for (const k in on) delete on[k]; on.car = e.car; set('when', 'all'); $('count').focus(); }; left.append(b); }
   const right = el('div'); if (e.note) right.append(el('p', { textContent: e.note })); right.append(src);
   const n = el('article', { className: 'report', id: e.id }, left, right);
   return n;
@@ -183,7 +187,7 @@ function draw() {
   const list = all.filter(e => matches(e)), active = Object.keys(on).filter(k => k !== 'when').length;
   for (const d of DIMS) { const s = $('f-' + d.key); if (s) { s.value = on[d.key] ?? ''; s.classList.toggle('set', !!on[d.key]); } }
   if ($('f-q') !== document.activeElement) $('f-q').value = on.q ?? '';
-  $('count').textContent = list.length < all.length ? `${list.length} of ${all.length} reports` : `${all.length} reports`;
+  $('count').textContent = `${some(cars(list), 'car')}, ${some(list.length, 'problem')}`;
   $('clear').hidden = !active;
   const focus = document.activeElement?.id;
   views(); trends(); map(); bars(); drawMentions();
@@ -198,7 +202,7 @@ function draw() {
 // Cells that start with = + - @ could run as formulas in a spreadsheet, so they get a leading quote.
 const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 function csv(list) {
-  const cols = ['id', 'issue', 'state', 'city', 'delivery_center', 'vin_range', 'issue_date', 'delivery_date', 'reported_date', 'fixed', 'part', 'when', 'maybe_same_as', 'note'];
+  const cols = ['id', 'car', 'issue', 'state', 'city', 'delivery_center', 'vin_range', 'issue_date', 'delivery_date', 'reported_date', 'fixed', 'part', 'when', 'maybe_same_as', 'note'];
   return [[...cols, 'sources'], ...list.map(e => [...cols.map(c => c === 'when' ? timing(e) : e[c]), e.sources.map(s => `${s.type} ${s.ref} ${s.url}`.replace(/\s+/g, ' ').trim()).join('; ')])].map(r => r.map(cell).join(',')).join('\r\n');
 }
 $('csv').onclick = () => {
@@ -220,9 +224,9 @@ document.title = SITE_NAME + ': R2 issue tracker'; document.querySelector('[data
 
 fetch('data/reports.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
   all = d.entries.filter(e => e.issue !== 'No problems'); today = d.checked; mentions = d.mentions ?? [];
-  for (const [k, v] of new URLSearchParams(location.search)) if (v && (k === 'q' || dim(k) || (k === 'when' && Object.hasOwn(VIEWS, v)))) on[k] = v;
+  for (const [k, v] of new URLSearchParams(location.search)) if (v && (k === 'q' || k === 'car' || dim(k) || (k === 'when' && Object.hasOwn(VIEWS, v)))) on[k] = v;
   drawFilters();
-  $('fresh').textContent = `Last checked ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}. ${all.length} reports so far, including every R2 complaint filed with NHTSA.`;
+  $('fresh').textContent = `Last checked ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}. ${some(all.length, 'problem')} on ${some(cars(all), 'car')} so far, including every R2 complaint filed with NHTSA.`;
   if (Date.now() - Date.parse(d.checked) > 3 * 864e5) $('fresh').textContent = `The daily update has not worked since ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}, so newer reports are missing.`;
   draw();
 }).catch(() => { $('fresh').textContent = 'The reports did not load. Please refresh the page.'; });

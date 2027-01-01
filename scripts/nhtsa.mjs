@@ -65,7 +65,7 @@ export async function parse(lines) {
     byId.set(f[1], c);
   }
   return [...byId.values()].sort((a, b) => a.filed.localeCompare(b.filed) || a.id.localeCompare(b.id)).map(c => ({
-    id: 'N' + c.id, source: 'NHTSA', source_id: c.id, url: LINK, status: 'Approved',
+    id: 'N' + c.id, car: 'N' + c.id, source: 'NHTSA', source_id: c.id, url: LINK, status: 'Approved',
     issue: sortIssue(c.text, c.parts.join(' | ')), state: c.state.toUpperCase(), city: c.city,
     vin11: c.vin11, issue_date: c.happened, reported_date: c.filed, delivery_date: deliveredOn(c.text),
     note: shorten(c.text),

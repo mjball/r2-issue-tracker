@@ -22,6 +22,7 @@ export function readStarting(list) {
     const url = cleanUrl(p.url), bad = why => { throw new Error(`data/starting-reports.json, item ${i + 1}: ${why}`); };
     if (!/^[\w-]{3,60}$/.test(p.id ?? '') || seen.has(p.id)) bad('needs its own id of letters, digits and hyphens');
     seen.add(p.id);
+    if (p.car && !/^[\w-]{3,60}$/.test(p.car)) bad('car must be letters, digits and hyphens');
     if (!['News', 'Post'].includes(p.source)) bad('source must be News or Post');
     if (!url) bad('needs a full https link');
     if (!ISSUES.includes(p.issue)) bad(`unknown issue "${p.issue}"`);
@@ -33,7 +34,7 @@ export function readStarting(list) {
     if (p.found && !FOUND.includes(p.found)) bad('unknown found');
     if (p.fixed && !['Yes', 'No', 'Waiting'].includes(p.fixed)) bad('unknown fixed');
     if ((p.note ?? '').length > 280) bad('note is over 280 characters');
-    const row = { id: 'S-' + p.id, source: p.source, source_id: p.id, status: 'Approved' };
+    const row = { id: 'S-' + p.id, car: p.car ? 'C-' + p.car : 'S-' + p.id, source: p.source, source_id: p.id, status: 'Approved' };
     for (const f of ['url', 'issue', 'part', 'state', 'city', 'delivery_center', 'delivery_date', 'issue_date', 'reported_date', 'found', 'fixed', 'vin_range', 'note']) row[f] = p[f] ?? '';
     return row;
   });
@@ -59,9 +60,12 @@ export function toEntries(rows) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
   }
+  // One car can have several problems. Rows that share a car id, or an entry, are the same car.
+  const up = new Map(), root = c => { while (up.has(c)) c = up.get(c); return c; };
+  for (const g of groups.values()) for (const r of g) { const a = root(r.car || r.id), b = root(g[0].car || g[0].id); if (a !== b) up.set(a, b); }
   const entries = [...groups].map(([id, g]) => {
     g.sort((a, b) => (RANK[a.source] ?? 9) - (RANK[b.source] ?? 9));
-    const e = { id };
+    const e = { id, car: root(g[0].car || g[0].id) };
     for (const f of FIELDS) e[f] = g.map(r => r[f]).find(Boolean) ?? '';
     e.note = scrub(e.note);
     e.vin_range = g.map(r => r.vin_range || vinRange(r.vin6)).find(Boolean) ?? '';

@@ -112,6 +112,20 @@ function matchReport(row, rows) {
   return { kind: 'new' };
 }
 
+// Issues with at least 3 reports in the last 30 days, and at least twice as many as in the 30 days before.
+// Uses the date it happened. `today` is when the data was last checked, so an old copy never claims to be current.
+function rising(entries, today) {
+  var end = Date.parse(today.slice(0, 10)), n = {};
+  entries.forEach(function (e) {
+    var ago = (end - Date.parse(e.issue_date)) / 864e5;
+    if (e.issue === 'No problems' || !(ago >= 0 && ago < 60)) return;
+    var x = n[e.issue] = n[e.issue] || { issue: e.issue, now: 0, before: 0, states: [] };
+    if (ago < 30) { x.now++; if (e.state && x.states.indexOf(e.state) < 0) x.states.push(e.state); } else x.before++;
+  });
+  return Object.keys(n).map(function (k) { return n[k]; }).filter(function (x) { return x.now >= 3 && x.now >= 2 * x.before; })
+    .sort(function (a, b) { return b.now - a.now; });
+}
+
 if (typeof globalThis !== 'undefined') {
-  globalThis.R2Rules = { ISSUES: ISSUES, sortIssue: sortIssue, vinRange: vinRange, cleanUrl: cleanUrl, likeness: likeness, matchReport: matchReport, FLAG_AT: FLAG_AT };
+  globalThis.R2Rules = { ISSUES: ISSUES, sortIssue: sortIssue, vinRange: vinRange, cleanUrl: cleanUrl, likeness: likeness, matchReport: matchReport, rising: rising, FLAG_AT: FLAG_AT };
 }

@@ -177,6 +177,12 @@ fetch('data/reports.json').then(r => { if (!r.ok) throw 0; return r.json(); }).t
   drawFilters();
   for (const [k, v] of new URLSearchParams(location.search)) if (v && (k === 'q' || dim(k))) on[k] = v;
   $('fresh').textContent = `Last checked ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}. Includes all ${d.nhtsa_complaints} R2 complaints filed with NHTSA so far.`;
+  const up = R2Rules.rising(all, d.checked);
+  $('rise').hidden = !up.length;
+  $('rising').replaceChildren(...up.map(x => {
+    const b = el('button', { type: 'button', textContent: x.issue }); b.onclick = () => set('issue', x.issue);
+    return el('li', {}, b, ` ${x.now} in the last 30 days, ${x.before || 'none'} in the 30 days before. ${x.states.length > 1 ? `Spread over ${x.states.length} states.` : x.states.length ? `All in ${x.states[0]}.` : ''}`);
+  }));
   draw();
 }).catch(() => { $('fresh').textContent = 'The reports did not load. Please refresh the page.'; });
 }

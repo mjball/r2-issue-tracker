@@ -61,3 +61,10 @@ test('Colorado window: owner who gives the complaint number joins it; without it
   assert.equal(matchReport({ ...own, state: 'GA' }, [window_]).kind, 'new');
   assert.equal(matchReport({ ...own, issue: 'Brakes' }, [window_]).kind, 'new');
 });
+
+test('rising needs three recent reports and a doubling', () => {
+  const e = (issue, issue_date, state = 'CO') => ({ issue, issue_date, state }), { rising } = globalThis.R2Rules;
+  const r = rising([e('Brakes', '2026-12-20'), e('Brakes', '2026-12-22', 'TX'), e('Brakes', '2026-12-26'), e('Brakes', '2026-11-20'),
+    e('Windows', '2026-12-20'), e('Windows', '2026-12-21'), e('Other', ''), e('Other', '2027-02-01')], '2027-01-01T05:00:00Z');
+  assert.deepEqual(r, [{ issue: 'Brakes', now: 3, before: 1, states: ['CO', 'TX'] }]);
+});

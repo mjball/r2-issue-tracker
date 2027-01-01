@@ -1,10 +1,10 @@
 import { Hono } from 'hono';
 import { context, reddit, settings } from '@devvit/web/server';
 import type { Form, MenuItemRequest, OnCommentCreateRequest, OnPostCreateRequest, OnPostDeleteRequest, UiResponse } from '@devvit/web/shared';
-import { CENTERS, ISSUES, NAME, STATES, readPost } from './rules.js';
+import { CENTERS, FOUND, ISSUES, NAME, STATES, readPost } from './rules.js';
 import { NO_DETAILS, exportRows, forget, getReport, isUp, onPost, onReply, recheck, save, withdraw } from './tracker.js';
 
-const FOUND = ['Before handover', 'At delivery', 'After delivery'], FIXED = ['Yes', 'No', 'Waiting'];
+const FIXED = ['Yes', 'No', 'Waiting'];
 export const app = new Hono();
 type T3 = `t3_${string}`;
 
@@ -57,7 +57,7 @@ app.post('/internal/menu/mine', async c => {
       { type: 'select', name: 'issue', label: 'Issue', required: true, options: pick(ISSUES), defaultValue: one(known.issue) },
       { type: 'select', name: 'state', label: 'Your state', required: true, options: pick(STATES), defaultValue: one(known.state) },
       { type: 'select', name: 'center', label: 'Delivery center (optional)', options: pick(CENTERS), defaultValue: one(known.center) },
-      { type: 'select', name: 'found', label: 'When was it found? (optional)', options: pick(FOUND), defaultValue: one(known.found) },
+      { type: 'select', name: 'found', label: 'When did it show up? (optional)', options: pick(FOUND), defaultValue: one(known.found) },
       { type: 'select', name: 'fixed', label: 'Is it fixed? (optional)', options: pick(FIXED), defaultValue: one(known.fixed) },
       { type: 'string', name: 'delivered', label: 'Delivery date (optional)', placeholder: 'YYYY-MM-DD', defaultValue: known.delivered },
       { type: 'string', name: 'happened', label: 'Date the issue appeared (optional)', placeholder: 'YYYY-MM-DD', defaultValue: known.happened },

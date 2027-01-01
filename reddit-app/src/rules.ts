@@ -4,6 +4,8 @@ import tracker from './tracker.json';
 
 export const NAME: string = tracker.name;
 export const ISSUES: string[] = tracker.issues;
+// How long after delivery it showed up. The form leaves out the last, vaguer choice.
+export const FOUND: string[] = tracker.found.filter(f => f !== 'After delivery');
 export const STATES: string[] = [...tracker.states, 'Outside the US'];
 const BY_STATE: Record<string, string[]> = tracker.centers;
 export const CENTERS: string[] = Object.entries(BY_STATE).flatMap(([s, list]) => list.map(c => `${c}, ${s}`));
@@ -22,33 +24,46 @@ const STATE_NAMES: Record<string, string> = {
 };
 
 // Something going wrong, in the words owners use.
-const WRONG = String.raw`(?:problem|issue|defect|broke|broken|fail|fault|stuck|detach|fell|fall(?:s|ing|en)? |off (?:its|the) track|came (?:off|loose)|loose|malfunction|swerv|violent|(?:wo|does|do|did|is|are|would|could)(?:n['’]?t| ?not)|not (?:work|clos|open|charg|latch|lock|align|seal|detect)|stopped|quit|leak|crack|misalign|uneven|scratch|chip|dent|peel|dead|died|error|warning|grind|squeal|glitch|freez|froze|black|blank|refus|replac|repair|warp|torn|rip)`;
+const WRONG = String.raw`(?:problem|issue|defect|broke|broken|fail|fault|stuck|detach|fell|fall(?:s|ing|en)? |off (?:its|the) track|came (?:off|loose)|loose|malfunction|swerv|violent|(?:wo|does|do|did|is|are|would|could)(?:n['’]?t| ?not)|not (?:work|clos|open|charg|latch|lock|align|seal|detect)|stopped|quit|lost|loss of|slump|sideways|blown|stutter|cut(?:s|ting)? out|damage|inop|no longer|leak|crack|misalign|uneven|scratch|chip|dent|peel|dead|died|error|warning|grind|squeal|glitch|freez|froze|black|blank|refus|replac|repair|warp|torn|rip)`;
 const near = (part: string) => new RegExp(String.raw`\b(?:${part})\b[^.!?\n]{0,60}?\b${WRONG}|\b${WRONG}\w*[^.!?\n]{0,40}?\b(?:${part})\b`, 'gi');
 
 // A part needs a WRONG word beside it. The few `direct` rules are problems by themselves. Earlier rows win ties.
 const SIGNS: [issue: string, sign: RegExp][] = [
   ['Unintended acceleration', /\b(?:unintend|uncontrol|uncommand|sudden)\w*\s+(?:\w+\s+)?accelerat\w*|\baccelerat\w*\s+(?:unintention|uncontrol|on its own|by itself)\w*/gi],
-  ['Electrical & shutdowns', /\bshut(?:s|ting)? ?down\b|\bwent dark\b|\bstuck in park\b|\b(?:lost|loss of) (?:all )?power\b|\bbricked\b|\bwon['’]?t (?:start|turn on|power on|wake)\b|\btowed\b|\b(?:random|unexpected|constant)(?:ly)? reboot\w*|\bkeeps? rebooting\b/gi],
+  ['Electrical & shutdowns', /\bshut(?:s|ting)? ?down\b|\bwent dark\b|\bstuck in park\b|\b(?:lost|loss of) (?:all )?power\b(?! steering)|\bbricked\b|\bwon['’]?t (?:start|turn on|power on|wake)\b|\btowed\b|\b(?:random|unexpected|constant)(?:ly)? reboot\w*|\bkeeps? rebooting\b/gi],
   // Build problems come first: they are what the tracker is about.
   ['Window separation', /\bwindows?\b(?!s?hield)[^.!?\n]{0,60}?\b(?:separat|detach|track|fell|fall|drop|off\b|loose|regulator|stuck|(?:wo|does|did)n['’]?t (?:go|roll|close|open|stay|seat|seal))|\b(?:separat|detach|loose|fallen|dropped|stuck)\w*[^.!?\n]{0,40}?\bwindows?\b/gi],
-  ['Panel gaps & alignment', /\b(?:panel|hood|door|fender|bumper|tail ?gate|lift ?gate|uneven|huge|big|wide)s? gaps?\b|\bgaps? (?:between|around|in|on|at)\b|\b(?:mis-?align|unaligned|not (?:aligned|flush|lined up)|sits? (?:proud|high|low|crooked)|crooked)\w*/gi],
-  ['Scuffs, dents & paint', /\b(?:scratch|scuff|dent|ding|gouge)(?:s|es|ed)?\b|\bpaint (?:chip|mismatch|defect|flaw|run|drip|bubbl|peel)\w*|\bmismatched paint\b|\bclear ?coat (?:peel|fail|defect)\w*/gi],
-  ['Water leaks', /\bwater (?:leak|intrusion|ingress|inside|coming|dripp|pool)\w*|\bleak\w* (?:water|when it rain|in the rain)\w*|\b(?:roof|glass|windshield|window|door|seal|trunk|frunk|hatch)s?\b[^.!?\n]{0,20}\bleak\w*|\b(?:wet|soaked|damp) (?:carpet|floor|seat|headliner)s?\b/gi],
+  ['Window separation', near('windows?')],
+  ['Window separation', /\b(?:cancel|delay|postpon)\w*[^.!?\n]{0,60}?\bwindows?\b/gi],
+  ['Panel gaps & alignment', /\b(?:did|does|do)(?:n['’]?t| not) line up\b|\b(?:panel|hood|door|fender|bumper|tail ?gate|lift ?gate|uneven|huge|big|wide)s? gaps?\b|\bgaps? (?:between|around|in|on|at)\b|\b(?:mis-?align|unaligned|not (?:aligned|flush|lined up)|sits? (?:proud|high|low|crooked)|crooked)\w*/gi],
+  ['Scuffs, scratches & dents', /\b(?:shipping|transport|delivery|body) damage\b|\b(?:scratch|scuff|dent|ding|gouge)(?:s|es|ed)?\b/gi],
+  ['Paint defects', /\bpaint (?:chip|mismatch|defect|flaw|run|drip|bubbl|peel|swirl)\w*|\bmismatched paint\b|\borange peel\b|\boverspray\b|\bclear ?coat (?:peel|fail|defect)\w*/gi],
+  ['Water leaks', /\bwater (?:leak|intrusion|ingress|inside|coming|dripp|pool)\w*|\brain (?:entered|came in|got in|gets in|inside)\b|\bleak\w* (?:water|when it rain|in the rain)\w*|\b(?:roof|glass|windshield|window|door|seal|trunk|frunk|hatch)s?\b[^.!?\n]{0,20}\bleak\w*|\b(?:wet|soaked|damp) (?:carpet|floor|seat|headliner)s?\b/gi],
+  ['Glass & windshield', /\b(?:crack|chip|shatter|distort|broken|scratch)\w* (?:in |on )?(?:the |my |our )?(?:\w+ )?(?:windshield|glass|sunroof)\b|\b(?:windshield|glass(?: roof)?|sunroof)\b[^.!?\n]{0,30}?\b(?:crack|chip|shatter|distort|delaminat|broke)\w*/gi],
+  ['Missing or wrong parts', /\bmissing (?:\w+ ){0,3}?(?:parts?|floor ?mats?|mats?|charger|cable|key ?cards?|key ?fobs?|screws?|bolts?|clips?|badges?|covers?|caps?|accessor\w*|tow hook|plates?)\b|\b(?:mats?|charger|cable|key ?cards?|key ?fobs?|cover|badge)\b[^.!?\n]{0,20}?\b(?:is|was|were|are) missing\b|\b(?:wrong|incorrect) (?:\w+ )?(?:parts?|wheels?|tires?|color|colour|interior|trim|seats?|mats?|badge)\b/gi],
+  ['Dirty or not prepped', /\b(?:delivered|arrived|handed over|showed up|came|was|it['’]s)\b[^.!?\n]{0,15}?\b(?:dirty|filthy|unwashed|not (?:cleaned|washed|detailed|prepped))\b|\b(?:stains?|adhesive|glue|residue|plastic wrap)\b[^.!?\n]{0,40}?\b(?:delivery|pick ?up|seats?|dash|paint)\b|\bnot prepped\b/gi],
+  ['Exterior trim & badges', near('exterior trim|badges?|emblem|mold(?:ing)?|cladding|roof rails?|side trim|wheel ?arch\\w*')],
+  ['Hood & tailgate', near('hood|frunk|lift ?gate|tail ?gate|hatch')],
+  ['Motors & drivetrain', near('motors?|drive ?train|drive unit|gearbox|half ?shafts?|differential')],
+  ['Wheels, tires & alignment', near('(?<!steering )wheels?|rims?|tires?|lug nuts?|wheel alignment|tpms')],
+  ['Wheels, tires & alignment', /\bpull(?:s|ing)? to the (?:left|right)\b|\bwheel (?:bent|out of (?:balance|round))\b|\bout of alignment\b|\bbent (?:wheel|rim)s?\b/gi],
   ['Charge port door', near('charge[- ]?(?:port )?(?:door|flap|cover)|charging (?:door|flap)')],
   ['Airbags & seatbelts', near('air ?bags?|seat ?belts?|occupant classification')],
   ['Brakes', near('brak(?:e|es|ing)|breaks? (?:system|pedal)')],
   ['Driver assistance & cameras', near('cameras?|lane (?:keep\\w*|assist|change)|autonomy|driver assist\\w*|cruise(?: control)?|collision|parking sensors?|hands[- ]free')],
   ['Driver assistance & cameras', /\bphantom brak\w*|\b(?:it|car|truck|vehicle) (?:\w+ )?(?:braked|swerved)\b/gi],
-  ['Steering & suspension', near('steering|suspension|wheel alignment|shocks?|struts?')],
+  ['Steering & suspension', near('steering(?: wheel)?|suspension|shocks?|struts?')],
+  ['AC & heating', /\bno (?:cabin )?(?:heat|hot air|hot or cold air|cold air|a\/?c)\b|\b(?:lost|losing) (?:all )?(?:cabin )?heat\b|\b(?:vents?|a\/?c|heat(?:er)?) (?:blew|blows|blowing|is blowing) (?:cold|warm|hot)\b/gi],
   ['AC & heating', near('a/?c|air con\\w*|heat(?:er|ing)|hvac|climate(?: control)?|defrost\\w*')],
-  ['Lights, wipers & visibility', near('headlights?|tail ?lights?|light ?bar|wipers?|windshield|mirrors?')],
+  ['Lights, wipers & visibility', near('headlights?|tail ?lights?|light ?bar|wipers?|mirrors?')],
   ['Lights, wipers & visibility', /\bglare\b|\breflect\w*[^.!?\n]{0,40}\b(?:sun|light|eyes?)/gi],
   ['Battery & charging', near('charg(?:e|es|er|ing)|12 ?v(?:olt)?|battery|batteries')],
-  ['Doors & locks', near('doors?|latch(?:es)?|locks?|handles?|frunk|lift ?gate|tail ?gate|key ?(?:card|fob)|phone key')],
-  ['Software, screens & audio', near('screens?|display|infotainment|software|ota|update|bluetooth|speakers?|audio|sound system')],
-  ['Scuffs, dents & paint', near('paint|clear ?coat')],
-  ['Interior & trim', near('trim|seats?|upholstery|dash(?:board)?|console|headliner|carpet|cup ?holders?')],
-  ['Noises & rattles', /\b(?:rattl|squeak|creak|clunk|buzz|whin)\w*|\bwind noise\b/gi],
+  ['Doors & locks', near('doors?|latch(?:es)?|locks?|handles?|key ?(?:card|fob)|phone key')],
+  ['Software, screens & audio', near('screens?|display|infotainment|software|ota|update|bluetooth|sub ?woofer|microphone|voice assistant|speakers?|audio|sound system')],
+  ['Paint defects', near('paint|clear ?coat')],
+  ['Seats', near('seats?(?! ?belt)|seat ?(?:heater|motor)s?|headrests?|recliner')],
+  ['Interior & trim', near('(?:interior |door )?trim|upholstery|dash(?:board)?|console|glove ?box|headliner|carpet|cup ?holders?')],
+  ['Noises & rattles', /\b(?:rattl|squeak|creak|clunk|buzz|whin)\w*|\b(?:clicking|popping|grinding|knocking) (?:sound|noise)s?\b|\bwind noise\b/gi],
 ];
 
 const OWNER = /\b(?:my|our)\b|\b(?:i|we)(?:['’]ve)? (?:just |recently |finally )?(?:have|own|bought|purchased|got|was driving|were driving|experienced)\b|\bmine\b|\b(?:took|taken|taking) delivery\b|\bpicked (?:it|her|him|ours?|up)\b|\bat (?:delivery|pick ?up)\b|\b(?:since|after) (?:delivery|pick ?up)\b/i;

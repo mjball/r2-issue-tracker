@@ -10,7 +10,7 @@ $('issue').replaceChildren(el('option', { value: '', textContent: 'Choose one' }
 const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 $('issue_date').max = $('delivery_date').max = today;
 $('closed').hidden = !!SHEET_URL; $('send').disabled = !SHEET_URL;
-document.title = 'Add a report · ' + SITE_NAME;
+document.title = 'Report a sighting · ' + SITE_NAME;
 fetch('data/reports.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { entries = d.entries; check(); }).catch(() => {});
 
 const post = () => $('s-post').checked;

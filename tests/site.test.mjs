@@ -16,3 +16,13 @@ test('publishing gives every style and script a new address', () => {
   for (const f of ['index.html', 'report.html']) { const s = readFileSync(`${dir}/${f}`, 'utf8'); assert.doesNotMatch(s, /(src|href)="[\w-]+\.(js|css)"/); assert.match(s, /<html data-version="12-1" /); }
   assert.equal(readFileSync(`${dir}/version.txt`, 'utf8'), '12-1\n'); rmSync(dir, { recursive: true });
 });
+
+test('every issue a report can have is in the field guide', () => {
+  const g = load('rules.js', 'plates.js'), { ISSUES, GROUPS } = g.R2Rules ?? g;
+  for (const k of ISSUES.filter(k => !['Other', 'No problems'].includes(k))) {
+    assert.equal(g.TEXT[k]?.length, 3, k); const p = g.PLATES[k];
+    assert.ok(p && (p.at?.length === 4 && p.art || p.in) && p.spot.length === 2 && p.call[0][3], k);
+  }
+  for (const k in g.TEXT) assert.ok(ISSUES.includes(k), k);
+  for (const k in g.ALIKE) assert.ok(g.TEXT[g.ALIKE[k][0]], k);
+});

@@ -8,7 +8,7 @@ const month = s => s ? s.slice(0, 7) : '';
 const showMonth = s => s ? `${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}` : s;
 const vinSort = s => s.startsWith('Under') ? 0 : parseInt(s, 10);
 const vinName = k => k ? k + ',000s' : 'Under 1,000';
-const MIN_CENTER = 5, PAGE = 25;
+const MIN_CENTER = 5, PAGE = 25, FIRST = innerWidth < 620 ? 6 : 12;
 
 // Every way to slice the data. Filters, charts and the comparison table are all built from this list.
 const DIMS = [
@@ -32,7 +32,7 @@ const MORE = ['part', 'happened', 'delivered', 'found', 'fixed', 'source'];
 let moreOpen = false;
 const dim = key => DIMS.find(d => d.key === key);
 const show = (d, v) => d.show ? d.show(v) : v;
-let all = [], clean = [], mentions = [], today = '', limit = PAGE, side = 'center', axis = 'happened';
+let allCards = false, all = [], clean = [], mentions = [], today = '', limit = PAGE, side = 'center', axis = 'happened';
 const on = {}; // active filters, key -> value; `q` is the search box
 
 // Every count on the page is cars, so one car with ten problems counts once.
@@ -66,7 +66,7 @@ const caught = e => e.found === 'Before handover';
 function views() {
   const list = all.filter(e => matches(e, 'when')), n = k => cars(list.filter(VIEWS[k])), t = k => cars(list.filter(e => timing(e) === k));
   $('views').replaceChildren(...[['', 'At delivery or in the first week', `${t('Before handover')} stopped before handover, ${t('At delivery')} at delivery, ${t('First week')} in the first week`],
-    ['later', 'Later', 'After the first week'], ['unknown', 'Not known', 'The report does not say when'], ['all', 'All cars', 'Everything in the catalog']].map(([k, name, say]) => {
+    ['later', 'Later', 'After the first week'], ['unknown', 'Not known', 'The report does not say when'], ['all', 'All cars', 'Everything in the guide']].map(([k, name, say]) => {
     const b = el('button', { type: 'button', className: 'view', id: 'v-' + k }, el('b', { textContent: n(k) }), el('strong', { textContent: name }), el('span', { textContent: say }));
     b.setAttribute('aria-pressed', (on.when ?? '') === k); b.onclick = () => set('when', k); return b;
   }));
@@ -101,8 +101,6 @@ function trends() {
   };
   const size = k => cars(list.filter(e => e.issue === k)), sum = g => cars(list.filter(e => g.issues.includes(e.issue)));
   const groups = R2Rules.GROUPS.filter(sum).sort((a, b) => (a.name === 'Other') - (b.name === 'Other') || sum(b) - sum(a));
-  const none = R2Rules.ISSUES.filter(k => k !== 'No problems' && !all.some(e => e.issue === k));
-  $('none').textContent = none.length ? `In the catalog, with no reports yet: ${none.join('; ')}.` : '';
   const marks = el('span', { className: 'cols' }, ...cols.map((c, i) => el('i', { textContent: i % every ? '' : short(c, i) })));
   const ax = el('div', { className: 'trend axis' }, el('span'), marks); ax.setAttribute('aria-hidden', 'true');
   const th = el('div', { className: 'trend thead' }, ...['Issue', show0(), 'Total', '30 days'].map(t => el('span', { textContent: t }))); th.setAttribute('aria-hidden', 'true');
@@ -125,7 +123,7 @@ function bars() {
     const b = el('button', { className: 'bar', type: 'button', id: `b-${d.key}-${v}` }, el('span', { textContent: show(d, v) + (good.has(v) ? ` (${good.get(v)} more with no problems)` : '') }), el('span', {}, i), el('b', { textContent: n }));
     b.setAttribute('aria-pressed', on[d.key] === v); b.onclick = () => set(d.key, on[d.key] === v ? '' : v); return b;
   });
-  if (!kept.length) { const p = el('p', { textContent: held ? `No center has ${d.min} cars here yet, which is too few to compare fairly. ` : 'No report says this yet. Owners are the best source for it. ' }); p.append(el('a', { href: 'report.html', textContent: 'Add a report' })); out.push(el('div', { className: 'blank' }, p)); }
+  if (!kept.length) { const p = el('p', { textContent: held ? `No center has ${d.min} cars here yet, which is too few to compare fairly. ` : 'No report says this yet. Owners are the best source for it. ' }); p.append(el('a', { href: 'report.html', textContent: 'Report a sighting' })); out.push(el('div', { className: 'blank' }, p)); }
   const say = []; if (held && kept.length) say.push(`${held} more with fewer than ${d.min} cars.`); if (blank && kept.length) say.push(`Not given for ${some(blank, 'car')}.`);
   if (say.length) out.push(el('p', { className: 'dim small foot', textContent: say.join(' ') }));
   $('bars').replaceChildren(...out);
@@ -145,14 +143,18 @@ function cross(list) {
     })))));
 }
 
-function map() {
-  const d = dim('state'), n = new Map(tally(all.filter(e => matches(e, 'state')), d)), top = Math.max(1, ...n.values());
-  $('map').replaceChildren(...TILES.map(([s, x, y]) => {
-    const c = n.get(s) ?? 0, t = el(c ? 'button' : 'span', { className: c ? (c / top > .6 && top > 2 ? 'tile on deep' : 'tile on') : 'tile' }, s, ...(c ? [el('b', { textContent: c }), el('span', { className: 'sr', textContent: c === 1 ? ' car' : ' cars' })] : []));
+function tiles(n, pick) {
+  const top = Math.max(1, ...n.values());
+  return TILES.map(([s, x, y]) => {
+    const c = n.get(s) ?? 0, t = el(c && pick ? 'button' : 'span', { className: c ? (c / top > .6 && top > 2 ? 'tile on deep' : 'tile on') : 'tile' }, s, ...(c ? [el('b', { textContent: c }), el('span', { className: 'sr', textContent: c === 1 ? ' car' : ' cars' })] : []));
     t.style.gridArea = `${y + 1} / ${x + 1}`;
-    if (c) { t.type = 'button'; t.id = 'm-' + s; t.style.setProperty('--a', top > 2 ? `${c / top > .6 ? 100 : 14 + 30 * c / top}%` : '24%'); t.setAttribute('aria-pressed', on.state === s); t.onclick = () => set('state', on.state === s ? '' : s); }
+    if (c) t.style.setProperty('--a', top > 2 ? `${c / top > .6 ? 100 : 14 + 30 * c / top}%` : '24%');
+    if (c && pick) { t.type = 'button'; t.id = 'm-' + s; t.setAttribute('aria-pressed', on.state === s); t.onclick = () => set('state', on.state === s ? '' : s); }
     return t;
-  }));
+  });
+}
+function map() {
+  $('map').replaceChildren(...tiles(new Map(tally(all.filter(e => matches(e, 'state')), dim('state'))), true));
   const blank = cars(all.filter(e => matches(e, 'state') && !TILES.some(t => t[0] === e.state)));
   $('map-foot').textContent = `NHTSA complaints use the owner's home state.${blank ? ` No US state is given for ${some(blank, 'car')}.` : ''}`;
 }
@@ -166,6 +168,61 @@ function drawClean() {
   $('clean').replaceChildren(...list.slice(0, 50).map(e => el('li', {}, [e.delivery_center || e.state || 'Place not given', e.delivery_date && `delivered ${day(e.delivery_date)}`, e.vin_range && `VIN ${e.vin_range}`].filter(Boolean).join(', ') + (e.note ? `: ${e.note}` : ''))));
 }
 
+// The entry cards follow every filter on the page. An entry itself always shows everything known about its issue.
+const facts = rows => el('dl', { className: 'facts' }, ...rows.flatMap(([a, b, c = '']) => [el('dt', { className: c, textContent: a }), el('dd', { className: c, textContent: b })]));
+const stateList = (list, n) => { const s = tally(list, dim('state')).map(x => x[0]); return !s.length ? 'Not given' : s.slice(0, n).join(', ') + (s.length > n ? ` and ${s.length - n} more` : ''); };
+function noticed(list) {
+  const t = tally(list, dim('found')).filter(x => x[0] !== 'Not known'), lost = cars(list.filter(e => timing(e) === 'Not known'));
+  return lost * 2 > cars(list) ? 'Mostly not known' : t[1] && t[1][1] === t[0][1] ? 'Varies' : t[0][0];
+}
+function cards(list) {
+  const have = tally(list, dim('issue')).filter(x => TEXT[x[0]]), shown = allCards ? have : have.slice(0, FIRST);
+  $('cards').replaceChildren(...shown.map(([k, n]) => {
+    const safe = SAFETY.includes(k), mine = list.filter(e => e.issue === k);
+    return el('article', { className: 'entry' }, plate(k), el('h3', {}, el('a', { href: '#e/' + slug(k), id: 'c-' + slug(k), textContent: k })), el('p', { textContent: TEXT[k][0] }),
+      facts([[safe ? 'Reported' : 'Spotted', some(n, 'car')], ['Where', TEXT[k][2], 'wide'], ['States', stateList(mine, 3), 'wide'], ['Noticed', noticed(mine)], ...(safe ? [['Type', 'Safety problem']] : [])]));
+  }));
+  $('more-cards').hidden = have.length <= FIRST; $('more-cards').textContent = allCards ? 'Show fewer entries' : `Show all ${have.length} entries`;
+  const rest = Object.keys(TEXT).filter(k => !all.some(e => e.issue === k)), links = rest.flatMap((k, i) => [i ? ', ' : '', el('a', { href: '#e/' + slug(k), textContent: k })]), other = cars(list.filter(e => !TEXT[e.issue]));
+  const say = []; if (!have.length) say.push(el('p', { textContent: 'No entries match these filters.' }));
+  if (rest.length) say.push(el('p', {}, el('strong', { textContent: 'Not yet spotted: ' }), ...links));
+  if (other) say.push(el('p', { className: 'dim small', textContent: `${some(other, 'car')} had a problem that doesn’t fit an entry, or that wasn’t named.` }));
+  $('none').replaceChildren(...say);
+}
+
+let opened = '', from = 0;
+function openEntry(k) {
+  const list = all.filter(e => e.issue === k).sort((a, b) => (b.issue_date || b.reported_date).localeCompare(a.issue_date || a.reported_date)), n = cars(list), safe = SAFETY.includes(k), [look, check, where] = TEXT[k];
+  const early = cars(list.filter(VIEWS[''])), order = Object.keys(TEXT).map(x => [x, cars(all.filter(e => e.issue === x))]).sort((a, b) => b[1] - a[1]).map(x => x[0]), i = order.indexOf(k);
+  const flat = rows => { const top = Math.max(1, ...rows.map(r => r[1])); return el('div', {}, ...rows.map(([v, c]) => { const b = el('i'); b.style.width = `${c / top * 100}%`; return el('div', { className: 'bar still' }, el('span', { textContent: v }), el('span', {}, c ? b : ''), el('b', { textContent: c })); })); };
+  const count = (d, v) => cars(list.filter(e => (d === 'found' ? timing(e) : e.fixed) === v)), states = new Map(tally(list, dim('state'))), blank = cars(list.filter(e => !TILES.some(t => t[0] === e.state)));
+  const grid = el('div', { className: 'grid' }, ...tiles(states)); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Cars by state');
+  const h = el('h1', { tabIndex: -1, textContent: k }), log = el('div', {}, ...list.slice(0, 8).map(e => report(e, true))), rest = el('button', { type: 'button', className: 'btn', textContent: `Show all ${list.length}` });
+  rest.onclick = () => { log.append(...list.slice(8).map(e => report(e, true))); rest.remove(); log.children[8].tabIndex = -1; log.children[8].focus({ preventScroll: true }); };
+  const tell = el('p', {}, 'Tell Rivian, and ', el('a', { href: 'https://www.nhtsa.gov/report-a-safety-problem', textContent: 'report it to NHTSA' }), ', the US road safety agency.');
+  const like = ALIKE[k], sec = (title, ...kids) => el('section', {}, el('h2', { textContent: title }), ...kids);
+  $('one').replaceChildren(...[el('a', { className: 'back', href: '#entries', textContent: 'All entries' }),
+    el('div', { className: 'lead2' }, plate(k, true), el('div', {}, h, el('p', { className: 'big', textContent: look }),
+      facts([[safe ? 'Reported' : 'Spotted', n ? `${n} of ${cars(all)} cars${early ? `, ${early === n ? '' : early + ' '}by the first week` : ''}` : 'Not yet'], ...(n ? [['States', stateList(list, 8)], ['Noticed', noticed(list)]] : []), ...(safe ? [['Type', 'Safety problem']] : [])]),
+      el('div', { className: safe ? 'check stop' : 'check' }, el('h2', { textContent: safe ? 'If this happens to you' : 'How to check' }), el('p', { textContent: check }), safe ? tell : ''), el('a', { className: 'btn main', href: 'report.html?issue=' + encodeURIComponent(k), textContent: 'Report a sighting' }))),
+    el('div', { className: 'two' }, sec('Where on the car', el('p', { className: 'dim', textContent: where + '. Drawn from the driver’s side.' }), whereOnCar(k), like ? el('p', { className: 'like' }, el('strong', { textContent: 'Easily confused with ' }), el('a', { href: '#e/' + slug(like[0]), textContent: like[0] }), '. ' + like[1]) : ''),
+      ...(n ? [sec(safe ? 'Reports by state' : 'Range map', el('p', { className: 'dim', textContent: 'Cars with this problem. A busy state may just have more R2s.' }), grid, blank ? el('p', { className: 'dim small foot', textContent: `No US state is given for ${some(blank, 'car')}.` }) : '')] : [])),
+    ...(n ? [el('div', { className: 'two' }, sec('When it was noticed', flat([...EARLY, 'Later', 'Not known'].map(v => [v, count('found', v)]))), sec('Was it fixed?', flat([['Yes', 'Fixed'], ['Waiting', 'Waiting'], ['No', 'Not fixed'], ['', 'Not said']].map(([v, name]) => [name, count('fixed', v)])))),
+      sec(safe ? some(list.length, 'report') : some(list.length, 'sighting'), log, list.length > 8 ? rest : '')] : []),
+    el('nav', { className: 'step', ariaLabel: 'Entries' }, ...[[-1, 'Previous'], [1, 'Next']].map(([d, w]) => order[i + d] ? el('a', { href: '#e/' + slug(order[i + d]), textContent: `${w}: ${order[i + d]}` }) : el('span')))].filter(Boolean));
+  return h;
+}
+const asked = () => location.hash.startsWith('#e/') ? Object.keys(TEXT).find(k => slug(k) === location.hash.slice(3)) || '' : '';
+function route() {
+  const was = opened; opened = asked();
+  if (opened && !was) from = scrollY;
+  $('home').hidden = $('hero').hidden = !!opened; $('one').hidden = !opened; document.title = opened ? `${opened} · ${SITE_NAME}` : TITLE;
+  if (opened) { const h = openEntry(opened); scrollTo(0, 0); h.focus({ preventScroll: true }); return; }
+  if (!was) return;
+  const to = location.hash.slice(1); if (to && to !== 'entries' && $(to)) $(to).scrollIntoView(); else if (from) scrollTo(0, from); else $('entries').scrollIntoView();
+  $('c-' + slug(was))?.focus({ preventScroll: true });
+}
+
 const link = (href, words) => /^https:\/\//.test(href) ? el('a', { href, textContent: words, rel: 'noopener nofollow ugc' }) : words;
 function drawMentions() {
   $('said').hidden = !mentions.length;
@@ -176,7 +233,7 @@ function drawMentions() {
   $('mentions').replaceChildren(...list.slice(0, 50).map(m => el('li', {}, link(m.url, `${m.issue} on ${m.from}`), [m.state, day(m.date)].filter(Boolean).map(x => ', ' + x).join(''))));
 }
 
-function report(e) {
+function report(e, inEntry) {
   const facts = [e.city && e.state ? `${e.city}, ${e.state}` : e.state, e.issue_date ? `happened ${day(e.issue_date)}` : e.reported_date && `reported ${day(e.reported_date)}`, e.delivery_date && `delivered ${day(e.delivery_date)}`,
     e.delivery_center && `from ${e.delivery_center}`, e.vin_range && `VIN ${e.vin_range}`, e.part && e.part.toLowerCase(), !caught(e) && { 'At delivery': 'at delivery', 'First week': 'in the first week', Later: 'after the first week' }[timing(e)], e.fixed && `fixed: ${e.fixed.toLowerCase()}`].filter(Boolean).join(' · ');
   const src = el('p', { className: 'small' }, 'Sources: ');
@@ -184,12 +241,12 @@ function report(e) {
     const words = s.type === 'NHTSA' ? `NHTSA complaint ${s.ref}` : s.type === 'Owner' ? 'Owner report' : `${s.type === 'News' ? 'News report,' : 'Post on'} ${s.url ? s.url.split('/')[2].replace(/^www\./, '') : 'the web'}`;
     src.append(i ? ', ' : '', /^https:\/\//.test(s.url) ? el('a', { href: s.url, textContent: words, rel: 'noopener nofollow ugc' }) : words);
   });
-  const left = el('div', {}, el('h3', { textContent: e.issue }), el('p', { className: 'dim small', textContent: facts }));
+  const left = el('div', {}, inEntry ? '' : el('h3', {}, TEXT[e.issue] ? el('a', { href: '#e/' + slug(e.issue), textContent: e.issue }) : e.issue), el('p', { className: 'dim small', textContent: facts || 'Place and date not given' }));
   if (caught(e)) left.append(el('span', { className: 'tag', textContent: 'Stopped before handover' }));
   if (timing(e) === 'Not known') left.append(el('span', { className: 'tag dim', textContent: 'Timing not known' }));
   if (e.maybe_same_as) left.append(el('span', { className: 'tag', textContent: `Possible duplicate of ${e.maybe_same_as.replace(/^N(?=\d)/, 'NHTSA ')}` }));
   const more = all.filter(x => x.car === e.car).length - 1;
-  if (more && on.car !== e.car) { const b = el('button', { type: 'button', className: 'same', textContent: `${more} more ${more === 1 ? 'problem' : 'problems'} on this car` }); b.onclick = () => { for (const k in on) delete on[k]; on.car = e.car; set('when', 'all'); $('count').focus(); }; left.append(b); }
+  if (more && on.car !== e.car) { const b = el('button', { type: 'button', className: 'same', textContent: `${more} more ${more === 1 ? 'problem' : 'problems'} on this car` }); b.onclick = () => { for (const k in on) delete on[k]; on.car = e.car; if (inEntry) { location.hash = ''; route(); } set('when', 'all'); $('count').focus(); }; left.append(b); }
   const right = el('div'); if (e.note) right.append(el('p', { textContent: e.note })); right.append(src);
   const n = el('article', { className: 'report', id: e.id }, left, right);
   return n;
@@ -199,20 +256,20 @@ function draw() {
   const list = all.filter(e => matches(e)), active = Object.keys(on).filter(k => k !== 'when').length;
   for (const d of DIMS) { const s = $('f-' + d.key); if (s) { s.value = on[d.key] ?? ''; s.classList.toggle('set', !!on[d.key]); } }
   if ($('f-q') !== document.activeElement) $('f-q').value = on.q ?? '';
-  $('count').textContent = `${some(cars(list), 'car')}, ${some(list.length, 'problem')}`;
+  $('count').textContent = `${some(cars(list), 'car')}, ${some(list.length, 'sighting')}`;
   $('clear').hidden = !active;
   // The filters sit below the car, so say at the top when its numbers are not the whole picture.
   const named = Object.entries(on).filter(([k]) => k !== 'when').map(([k, v]) => k === 'q' ? `“${v}”` : k === 'car' ? 'one car' : show(dim(k), v));
   const undo = el('button', { type: 'button', id: 'only-clear', textContent: 'Show everything' }); undo.onclick = () => $('clear').onclick();
   $('only').hidden = !active; $('only').replaceChildren(`Showing only: ${named.join(', ')}.`, ' ', undo);
   const focus = document.activeElement?.id;
-  views(); trends(); map(); bars(); drawClean(); drawMentions();
+  views(); cards(list); trends(); map(); bars(); drawClean(); drawMentions();
   if (focus && $(focus) && document.activeElement?.id !== focus) $(focus).focus({ preventScroll: true }); // redrawing must not lose the keyboard position
   cross(list);
-  $('list').replaceChildren(...(list.length ? list.slice(0, limit).map(report) : [el('p', { className: 'empty', textContent: 'No reports match these filters.' })]));
+  $('list').replaceChildren(...(list.length ? list.slice(0, limit).map(e => report(e)) : [el('p', { className: 'empty', textContent: 'No reports match these filters.' })]));
   $('more').hidden = list.length <= limit;
   const q = new URLSearchParams(on).toString();
-  try { history.replaceState(null, '', q ? '?' + q : location.pathname); } catch {}
+  try { history.replaceState(null, '', (q ? '?' + q : location.pathname) + (opened ? '#e/' + slug(opened) : '')); } catch {}
 }
 
 // Cells that start with = + - @ could run as formulas in a spreadsheet, so they get a leading quote.
@@ -228,15 +285,16 @@ $('csv').onclick = () => {
 $('link').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(location.href); } catch { ok = false; } $('link').textContent = ok ? 'Copied' : 'Copy the address bar instead'; setTimeout(() => $('link').textContent = 'Copy link', 2000); };
 $('more-filters').onclick = () => { moreOpen = $('more-filters').getAttribute('aria-expanded') !== 'true'; if (!moreOpen) for (const k of MORE) delete on[k]; drawFilters(); draw(); };
 $('clear').onclick = () => { for (const k in on) if (k !== 'when') delete on[k]; $('f-q').value = ''; limit = PAGE; draw(); $('count').focus(); };
+$('more-cards').onclick = () => { allCards = !allCards; draw(); if (!allCards) $('entries').scrollIntoView(); };
 $('more').onclick = () => { limit += PAGE; draw(); };
 $('across').append(...['state', 'happened', 'vin', 'delivered', 'center', 'part', 'found', 'source'].map(k => el('option', { value: k, textContent: dim(k).name })));
 $('across').onchange = draw;
 $('side').append(...['center', 'area', 'part', 'found', 'fixed', 'source'].map(k => el('option', { value: k, textContent: dim(k).name })));
 $('side').onchange = () => { side = $('side').value; draw(); };
-$('car').innerHTML = CAR; // our own fixed drawing, never report text
+$('car').innerHTML = HERO; // our own fixed drawing, never report text
 for (const m of document.querySelectorAll('.mark')) m.onclick = () => set('area', on.area === m.dataset.area ? '' : m.dataset.area);
 let wide = innerWidth; addEventListener('resize', () => { if ((wide < 620) !== (innerWidth < 620)) { wide = innerWidth; if (all.length) draw(); } });
-document.title = SITE_NAME + ': R2 issue tracker'; document.querySelector('[data-name]').textContent = SITE_NAME;
+const TITLE = document.title = SITE_NAME + ': a field guide to R2 defects'; document.querySelector('[data-name]').textContent = SITE_NAME;
 
 // If a newer version was published while the browser kept this page, load the new one. Once per version, so it can never loop.
 const mine = document.documentElement.dataset.version;
@@ -253,8 +311,9 @@ fetch('data/reports.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0
   today = d.checked; mentions = d.mentions ?? [];
   for (const [k, v] of new URLSearchParams(location.search)) if (v && (k === 'q' || k === 'car' || dim(k) || (k === 'when' && Object.hasOwn(VIEWS, v)))) on[k] = v;
   drawFilters();
-  $('fresh').textContent = `Last checked ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}. ${some(all.length, 'problem')} on ${some(cars(all), 'car')} so far, including every R2 complaint filed with NHTSA.`;
+  $('fresh').textContent = `Last checked ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}. ${some(all.length, 'sighting')} on ${some(cars(all), 'car')} so far, including every R2 complaint filed with NHTSA.`;
   if (Date.now() - Date.parse(d.checked) > 3 * 864e5) $('fresh').textContent = `The daily update has not worked since ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}, so newer reports are missing.`;
-  draw();
+  opened = asked(); // before the first draw, which rewrites the address
+  draw(); addEventListener('hashchange', route); route();
 }).catch(() => { $('fresh').textContent = 'The reports did not load. Please refresh the page.'; });
 }

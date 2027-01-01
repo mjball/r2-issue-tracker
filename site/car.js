@@ -1,5 +1,5 @@
 // Our own simplified side view of an R2. Key points were measured from a side photo, in that photo's pixels, then drawn by hand
-// as plain shapes. Not Rivian's artwork, and no logo. The tape marks are the areas of the car; app.js adds the counts.
+// as plain shapes. Not Rivian's artwork, and no logo. The lines and dots mark the areas of the car; app.js adds the counts.
 var CAR = `<svg viewBox="0 0 810 396" role="img" aria-label="Side view of a Rivian R2 with a mark on each area of the car">
 <defs><clipPath id="bodyclip"><path d="M10 156Q15 150 24 147.5Q34 144 45 142.5L100 139Q130 136 150 134L185 133H634L638 138Q642 160 637 182L633 200H597V231H185L165 200L37 207H12Q6 185 8 160Z"/></clipPath>
 <g id="wheel"><circle class="tyre" r="59.5"/><circle class="tread" r="55.5"/><circle class="rim" r="40.5"/><path id="y" class="spoke" d="M0 -6V-17L-13.5 -36.5M0 -17L13.5 -36.5"/><use href="#y" transform="rotate(72)"/><use href="#y" transform="rotate(144)"/><use href="#y" transform="rotate(216)"/><use href="#y" transform="rotate(288)"/><circle class="hub" r="10"/></g></defs>
@@ -25,10 +25,10 @@ var CAR = `<svg viewBox="0 0 810 396" role="img" aria-label="Side view of a Rivi
 <path class="grip" d="M597 191V177Q598 170 605 169.5L626 169Q626 176 622 182Q617 190 608 191Z"/>
 <path class="lamp" d="M9.5 157.5H39.5Q39.5 162 36 165L10 169.5Z"/><path class="tail" d="M606 138H637.5Q640 143 639 149.5H613Q607 148 606 138Z"/><path class="tail" d="M603 225L635 223.5L633 228L603 229.5Z"/><path class="amber" d="M161 207H173V210H162.5Z"/>
 <use href="#wheel" x="101.4" y="247"/><use href="#wheel" x="526.6" y="247"/></g>
-<g class="mark" data-area="Electronics and comfort"><path class="lead" d="M118 92V156"/><path class="tape" d="M98 157l40-5 2 13-40 5z"/><text x="118" y="82" text-anchor="middle">Electronics</text></g>
-<g class="mark" data-area="Interior"><path class="lead" d="M394 32V104"/><path class="tape" d="M374 101l40-5 2 13-40 5z"/><text x="394" y="22" text-anchor="middle">Interior</text></g>
-<g class="mark" data-area="Glass, doors and seals"><path class="lead" d="M690 32V98"/><path class="tape" d="M670 95l40-5 2 13-40 5z"/><text x="690" y="22" text-anchor="middle">Glass and doors</text></g>
-<g class="mark" data-area="Body and paint"><path class="lead" d="M424 200V362"/><path class="tape" d="M402 192l44 5-2 14-44-5z"/><text x="424" y="384" text-anchor="middle">Body and paint</text></g>
-<g class="mark" data-area="Wheels and driving"><path class="lead" d="M143 326V362"/><path class="tape" d="M123 318l40-5 2 14-40 5z"/><text x="143" y="384" text-anchor="middle">Wheels and driving</text></g>
-<g class="mark" data-area="Handover"><path class="lead" d="M752 232V362"/><path class="tape" d="M732 222l42-6 2 14-42 6z"/><text x="806" y="384" text-anchor="end">Handover</text></g>
+<g class="mark" data-area="Electronics and comfort"><rect class="hit" x="92" y="136" width="52" height="52"/><path class="halo" d="M118 92V162"/><path class="lead" d="M118 92V162"/><circle class="dot" cx="118" cy="162" r="6.5"/><text x="118" y="82" text-anchor="middle">Electronics</text></g>
+<g class="mark" data-area="Interior"><rect class="hit" x="368" y="82" width="52" height="52"/><path class="halo" d="M394 32V108"/><path class="lead" d="M394 32V108"/><circle class="dot" cx="394" cy="108" r="6.5"/><text x="394" y="22" text-anchor="middle">Interior</text></g>
+<g class="mark" data-area="Glass, doors and seals"><rect class="hit" x="664" y="76" width="52" height="52"/><path class="halo" d="M690 32V102"/><path class="lead" d="M690 32V102"/><circle class="dot" cx="690" cy="102" r="6.5"/><text x="690" y="22" text-anchor="middle">Glass and doors</text></g>
+<g class="mark" data-area="Body and paint"><rect class="hit" x="398" y="170" width="52" height="52"/><path class="halo" d="M424 362V196"/><path class="lead" d="M424 362V196"/><circle class="dot" cx="424" cy="196" r="6.5"/><text x="424" y="384" text-anchor="middle">Body and paint</text></g>
+<g class="mark" data-area="Wheels and driving"><rect class="hit" x="117" y="294" width="52" height="52"/><path class="halo" d="M143 362V320"/><path class="lead" d="M143 362V320"/><circle class="dot" cx="143" cy="320" r="6.5"/><text x="143" y="384" text-anchor="middle">Wheels and driving</text></g>
+<g class="mark" data-area="Handover"><rect class="hit" x="726" y="198" width="52" height="52"/><path class="halo" d="M752 362V224"/><path class="lead" d="M752 362V224"/><circle class="dot" cx="752" cy="224" r="6.5"/><text x="806" y="384" text-anchor="end">Handover</text></g>
 </svg>`;

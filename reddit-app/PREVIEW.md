@@ -14,7 +14,7 @@ An invented post, and the app’s own words. The app leaves one comment per post
 >
 > If you say yes, it will publish a link to this post, its date, and:
 >
-> * Issue: Windows
+> * Issue: Window separation
 > * Your state: CO
 > * Delivery center: Denver, CO
 >
@@ -32,7 +32,7 @@ An invented post, and the app’s own words. The app leaves one comment per post
 
 > Thank you. This post is now listed for **R2IT** with a link, its date, and:
 >
-> * Issue: Windows
+> * Issue: Window separation
 > * Your state: CO
 > * Delivery center: Denver, CO
 >

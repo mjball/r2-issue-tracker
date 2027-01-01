@@ -27,8 +27,8 @@ function start() {
   return { grid, token: props.TOKEN, get: () => g.doGet().rows, post: o => g.doPost({ postData: { contents: typeof o === 'string' ? o : JSON.stringify(o) } }),
     cell: (i, n, v) => v === undefined ? grid[i][col(n)] : (grid[i][col(n)] = v) };
 }
-const own = (over = {}, seconds = 30) => ({ action: 'report', seconds, row: { source: 'Owner', issue: 'Windows', state: 'CO', vin6: '022123', email: 'me@example.com', note: 'Window dropped', ...over } });
-const n = { id: 'N11784687', source: 'NHTSA', source_id: '11784687', issue: 'Windows', state: 'CO', city: 'Westminster', issue_date: '2026-12-10' };
+const own = (over = {}, seconds = 30) => ({ action: 'report', seconds, row: { source: 'Owner', issue: 'Window separation', state: 'CO', vin6: '022123', email: 'me@example.com', note: 'Window dropped', ...over } });
+const n = { id: 'N11784687', source: 'NHTSA', source_id: '11784687', issue: 'Window separation', state: 'CO', city: 'Westminster', issue_date: '2026-12-10' };
 
 test('nothing is public until approved, and private details never leave', () => {
   const s = start(); assert.equal(s.post(own()).ok, true); assert.equal(s.get().length, 0);
@@ -39,13 +39,13 @@ test('nothing is public until approved, and private details never leave', () => 
 test('same car and issue joins one entry; a second issue does not', () => {
   const s = start(); s.post(own()); s.post(own({ note: 'again' })); s.post(own({ issue: 'Brakes' }));
   for (const i of [1, 2, 3]) s.cell(i, 'status', 'Approved');
-  const e = toEntries(s.get()); assert.equal(e.length, 2); assert.equal(e.find(x => x.issue === 'Windows').sources.length, 2);
+  const e = toEntries(s.get()); assert.equal(e.length, 2); assert.equal(e.find(x => x.issue === 'Window separation').sources.length, 2);
 });
 test('the Colorado window car ends up as one entry', () => {
   const s = start(), load = () => s.post({ action: 'import', token: s.token, rows: [n] });
   assert.equal(load().added, 1); assert.equal(load().added, 0);
   s.post(own({ nhtsa_id: '11784687' }));
-  s.post({ action: 'report', seconds: 30, row: { source: 'Post', issue: 'Windows', state: 'CO', issue_date: '2026-12-10', url: 'https://www.rivianforums.com/forum/threads/x.1/' } });
+  s.post({ action: 'report', seconds: 30, row: { source: 'Post', issue: 'Window separation', state: 'CO', issue_date: '2026-12-10', url: 'https://www.rivianforums.com/forum/threads/x.1/' } });
   assert.equal(s.cell(3, 'maybe_same_as'), 'N11784687');
   s.cell(3, 'entry', 'N11784687'); // what the reviewer does
   s.cell(2, 'status', 'Approved'); s.cell(3, 'status', 'Approved');
@@ -55,13 +55,13 @@ test('a reviewer edit survives the next import', () => {
   const s = start(), load = () => s.post({ action: 'import', token: s.token, rows: [n] }); load(); s.cell(1, 'issue', 'Other'); load(); assert.equal(s.get()[0].issue, 'Other');
 });
 test('the same post is not stored twice', () => {
-  const s = start(), p = u => s.post({ action: 'report', seconds: 30, row: { source: 'Post', issue: 'Windows', state: 'CO', url: u } });
+  const s = start(), p = u => s.post({ action: 'report', seconds: 30, row: { source: 'Post', issue: 'Window separation', state: 'CO', url: u } });
   p('https://www.reddit.com/r/RivianR2/comments/a/b/?x=1'); assert.equal(p('https://old.reddit.com/r/RivianR2/comments/a/b').kind, 'same'); assert.equal(s.grid.length, 2);
 });
 test('contact details and tracking never reach public text, and odd links cannot break the page', () => {
   const s = start(); s.post(own({ note: 'Call 303-555-0147 or me@example.com, VIN 7PDSGABA1TN012345 \u202e' }));
   assert.equal(s.cell(1, 'note'), 'Call [phone removed] or [email removed], VIN [VIN removed]');
-  const p = url => s.post({ action: 'report', seconds: 30, row: { source: 'Post', issue: 'Windows', state: 'CO', url } });
+  const p = url => s.post({ action: 'report', seconds: 30, row: { source: 'Post', issue: 'Window separation', state: 'CO', url } });
   for (const bad of ['https://[x/', 'https://1.2.3.999/a', 'https://a@evil.com/', 'javascript:alert(1)', 'http://x.com/a']) assert.equal(p(bad).ok, false, bad);
   p('https://www.facebook.com/permalink.php?story_fbid=1&id=2&fbclid=me'); assert.equal(s.cell(2, 'url'), 'https://www.facebook.com/permalink.php?story_fbid=1&id=2'.replace('story_fbid=1&id=2', 'id=2&story_fbid=1'));
   assert.equal(p('https://www.facebook.com/permalink.php?story_fbid=9&id=2').kind, 'new'); assert.equal(s.grid.length, 4);

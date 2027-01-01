@@ -23,7 +23,7 @@ Open the test subreddit's Mod Tools, find the installed app, and turn on **Invit
 
 | Do this | You should see |
 | --- | --- |
-| Post "My R2 window fell off its track" with the text "Took delivery in Denver, CO. The window detached." | One comment from the app, listing Windows, CO and Denver |
+| Post "My R2 window fell off its track" with the text "Took delivery in Denver, CO. The window detached." | One comment from the app, listing Window separation, CO and Denver |
 | Reply `yes` to that comment | The same comment now says the post is listed |
 | Open the subreddit's ⋯ menu, **R2IT: see what is stored** | One line with the link and facts |
 | Open the post's ⋯ menu, **Add my post to R2IT** | A filled-in form where you can correct or remove it |

@@ -1,8 +1,0 @@
-/* The first bit of personality: R2IT as the IT help desk. Turn it off in config.js, or delete fun.css and fun.js. */
-:root{--bar:light-dark(#1c7c54,#3fae7c);--link:light-dark(#16633f,#7fd3aa);--soft:light-dark(#eef5f0,#22302a)}
-body>header{max-width:none;background:#12372a;color:#fff;padding:0}
-body>header>*{max-width:1120px;margin-inline:auto;padding-inline:16px}
-body>header>nav{padding-top:14px}body>header>p:last-of-type{padding-bottom:20px}
-body>header a,body>header .dim{color:#d5e8dc}body>header h1{font-size:44px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:16px}
-body>header h1 svg{width:118px;height:auto;flex:none}body>header .note{background:#ffc53d;color:#191919;margin-block:0 20px;border-radius:0;padding-block:10px}
-@media(max-width:600px){body>header h1{font-size:34px}body>header h1 svg{width:88px}}

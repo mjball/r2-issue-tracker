@@ -35,7 +35,7 @@ test('invite, yes, then the tracker gets a link and facts only', async () => {
   expect(await rows()).toEqual([]);
   await reply('t3_a', 'Yes');
   expect(await rows()).toEqual([{ url: url('a'),
-    issue: 'Windows', state: 'CO', delivery_center: 'Denver, CO', issue_date: '', delivery_date: '', found: '', fixed: '', reported_date: '2026-12-30' }]);
+    issue: 'Window separation', state: 'CO', delivery_center: 'Denver, CO', issue_date: '', delivery_date: '', found: '', fixed: '', reported_date: '2026-12-30' }]);
   expect(w.said).toHaveLength(1);
   expect(w.said[0]!.text).toContain('now listed');
   const stored = JSON.stringify(await redis.hGetAll('reports'));
@@ -92,7 +92,7 @@ test('the hourly check catches missed deletions but survives an outage', async (
 test('the form is filled in, corrected, and a later "yes CA" keeps the corrections', async () => {
   const w = world(); w.add('t3_a'); await newPost('t3_a');
   const f = (await send('/internal/menu/mine', { targetId: 't3_a', location: 'post' })).showForm.form;
-  expect(f.fields[0].defaultValue).toEqual(['Windows']); expect(f.fields[1].defaultValue).toEqual(['CO']);
+  expect(f.fields[0].defaultValue).toEqual(['Window separation']); expect(f.fields[1].defaultValue).toEqual(['CO']);
   await send('/internal/form/report', { targetId: 't3_a', issue: ['Brakes'], state: ['NV'], center: ['Made up'], found: ['At delivery'], fixed: ['No'], delivered: '2026-12-01', happened: '' });
   expect((await rows())[0]).toMatchObject({ issue: 'Brakes', state: 'NV', delivery_center: '', found: 'At delivery', fixed: 'No', delivery_date: '2026-12-01' });
   for (const bad of ['12/1/26', '2026-02-31', '2999-01-01']) expect((await send('/internal/form/report', { targetId: 't3_a', issue: ['Brakes'], state: ['NV'], happened: bad })).showToast).toMatch(/dates like/);
@@ -109,9 +109,9 @@ stranger('someone else cannot use the form on a post', async () => {
 
 off('with inviting off, the app stays silent but the moderator test and the form still work', async () => {
   const w = world(); w.add('t3_a'); await newPost('t3_a'); expect(w.said).toHaveLength(0);
-  expect((await send('/internal/menu/test', { targetId: 't3_a' })).showToast).toBe('Would invite: Windows · CO · Denver, CO');
-  await send('/internal/form/report', { targetId: 't3_a', issue: ['Windows'], state: ['CO'] }); expect(w.said).toHaveLength(0);
-  expect((await send('/internal/menu/stored', {})).showForm.form.fields[0].defaultValue).toContain('Windows | CO');
+  expect((await send('/internal/menu/test', { targetId: 't3_a' })).showToast).toBe('Would invite: Window separation · CO · Denver, CO');
+  await send('/internal/form/report', { targetId: 't3_a', issue: ['Window separation'], state: ['CO'] }); expect(w.said).toHaveLength(0);
+  expect((await send('/internal/menu/stored', {})).showForm.form.fields[0].defaultValue).toContain('Window separation | CO');
 });
 
 test('only playtest versions skip the monthly limit', () => expect([isPlaytest('0.0.1.6'), isPlaytest('0.0.1'), isPlaytest(undefined)]).toEqual([true, false, false]));

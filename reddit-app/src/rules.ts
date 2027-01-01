@@ -29,27 +29,33 @@ const near = (part: string) => new RegExp(String.raw`\b(?:${part})\b[^.!?\n]{0,6
 const SIGNS: [issue: string, sign: RegExp][] = [
   ['Unintended acceleration', /\b(?:unintend|uncontrol|uncommand|sudden)\w*\s+(?:\w+\s+)?accelerat\w*|\baccelerat\w*\s+(?:unintention|uncontrol|on its own|by itself)\w*/gi],
   ['Electrical & shutdowns', /\bshut(?:s|ting)? ?down\b|\bwent dark\b|\bstuck in park\b|\b(?:lost|loss of) (?:all )?power\b|\bbricked\b|\bwon['’]?t (?:start|turn on|power on|wake)\b|\btowed\b|\b(?:random|unexpected|constant)(?:ly)? reboot\w*|\bkeeps? rebooting\b/gi],
-  ['Windows', near('windows?')],
+  // Build problems come first: they are what the tracker is about.
+  ['Window separation', /\bwindows?\b(?!s?hield)[^.!?\n]{0,60}?\b(?:separat|detach|track|fell|fall|drop|off\b|loose|regulator|stuck|(?:wo|does|did)n['’]?t (?:go|roll|close|open|stay|seat|seal))|\b(?:separat|detach|loose|fallen|dropped|stuck)\w*[^.!?\n]{0,40}?\bwindows?\b/gi],
+  ['Panel gaps & alignment', /\b(?:panel|hood|door|fender|bumper|tail ?gate|lift ?gate|uneven|huge|big|wide)s? gaps?\b|\bgaps? (?:between|around|in|on|at)\b|\b(?:mis-?align|unaligned|not (?:aligned|flush|lined up)|sits? (?:proud|high|low|crooked)|crooked)\w*/gi],
+  ['Scuffs, dents & paint', /\b(?:scratch|scuff|dent|ding|gouge)(?:s|es|ed)?\b|\bpaint (?:chip|mismatch|defect|flaw|run|drip|bubbl|peel)\w*|\bmismatched paint\b|\bclear ?coat (?:peel|fail|defect)\w*/gi],
+  ['Water leaks', /\bwater (?:leak|intrusion|ingress|inside|coming|dripp|pool)\w*|\bleak\w* (?:water|when it rain|in the rain)\w*|\b(?:roof|glass|windshield|window|door|seal|trunk|frunk|hatch)s?\b[^.!?\n]{0,20}\bleak\w*|\b(?:wet|soaked|damp) (?:carpet|floor|seat|headliner)s?\b/gi],
   ['Charge port door', near('charge[- ]?(?:port )?(?:door|flap|cover)|charging (?:door|flap)')],
   ['Airbags & seatbelts', near('air ?bags?|seat ?belts?|occupant classification')],
   ['Brakes', near('brak(?:e|es|ing)|breaks? (?:system|pedal)')],
   ['Driver assistance & cameras', near('cameras?|lane (?:keep\\w*|assist|change)|autonomy|driver assist\\w*|cruise(?: control)?|collision|parking sensors?|hands[- ]free')],
   ['Driver assistance & cameras', /\bphantom brak\w*|\b(?:it|car|truck|vehicle) (?:\w+ )?(?:braked|swerved)\b/gi],
-  ['Steering & suspension', near('steering|suspension|alignment|shocks?|struts?')],
+  ['Steering & suspension', near('steering|suspension|wheel alignment|shocks?|struts?')],
   ['AC & heating', near('a/?c|air con\\w*|heat(?:er|ing)|hvac|climate(?: control)?|defrost\\w*')],
   ['Lights, wipers & visibility', near('headlights?|tail ?lights?|light ?bar|wipers?|windshield|mirrors?')],
   ['Lights, wipers & visibility', /\bglare\b|\breflect\w*[^.!?\n]{0,40}\b(?:sun|light|eyes?)/gi],
   ['Battery & charging', near('charg(?:e|es|er|ing)|12 ?v(?:olt)?|battery|batteries')],
   ['Doors & locks', near('doors?|latch(?:es)?|locks?|handles?|frunk|lift ?gate|tail ?gate|key ?(?:card|fob)|phone key')],
   ['Software, screens & audio', near('screens?|display|infotainment|software|ota|update|bluetooth|speakers?|audio|sound system')],
-  ['Paint & body', near('paint|panels?|panel gaps?|bumper|hood|fenders?|clear ?coat')],
+  ['Scuffs, dents & paint', near('paint|clear ?coat')],
   ['Interior & trim', near('trim|seats?|upholstery|dash(?:board)?|console|headliner|carpet|cup ?holders?')],
   ['Noises & rattles', /\b(?:rattl|squeak|creak|clunk|buzz|whin)\w*|\bwind noise\b/gi],
 ];
 
 const OWNER = /\b(?:my|our)\b|\b(?:i|we)(?:['’]ve)? (?:just |recently |finally )?(?:have|own|bought|purchased|got|was driving|were driving|experienced)\b|\bmine\b|\b(?:took|taken|taking) delivery\b|\bpicked (?:it|her|him|ours?|up)\b|\bat (?:delivery|pick ?up)\b|\b(?:since|after) (?:delivery|pick ?up)\b/i;
 const NOT_YET = /\bwaiting (?:for|on) (?:my |our |the )?(?:delivery|r2)\b|\b(?:thinking (?:about|of)|considering|worth) (?:buying|ordering|getting|cancel\w*|it)\b|\bshould i (?:buy|order|cancel|wait|get)\b|\b(?:haven['’]?t|have not|not yet) (?:taken|received|got(?:ten)?|picked)\b|\bbefore (?:i|we) (?:take|get|pick)\b/i;
-const FINE = /\b(?:no|zero|without(?: any)?|never had(?: any| an?)?|(?:haven['’]?t|have not) had(?: any| an?)?|not a single)\s+(?:[\w-]+\s+){0,3}?(?:issues?|problems?|rattl\w*|squeaks?|defects?|complaints?|noises?|leaks?|scratch(?:es)?)\b/gi;
+const FINE = /\b(?:no|zero|without(?: any)?|never had(?: any| an?)?|(?:haven['’]?t|have not) had(?: any| an?)?|not a single)\s+(?:[\w-]+\s+){0,3}?(?:issues?|problems?|rattl\w*|squeaks?|defects?|complaints?|noises?|leaks?|gaps?|dents?|dings?|scuffs?|damage|misalign\w*|scratch(?:es)?)\b/gi;
+
+export const SORTED_INTO = [...new Set(SIGNS.map(([issue]) => issue))];
 
 export function guessIssue(title: string, body: string): string {
   const points: Record<string, number> = {};

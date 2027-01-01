@@ -2,27 +2,23 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>R2IT: R2 issue tracker</title>
-<meta name="description" content="Explore problems reported by Rivian R2 owners by issue, place, VIN range and date. Unofficial.">
+<meta name="description" content="Trends in Rivian R2 build and delivery problems by issue, place, VIN range and date. Unofficial.">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
 <a class="skip" href="#count">Skip to the reports count</a><noscript><p class="note">This page needs JavaScript to show the reports.</p></noscript>
-<header><nav class="small"><a href="index.html" aria-current="page">Explore</a><a href="report.html">Add a report</a></nav>
-<h1 data-name>R2IT</h1>
-<p id="tag">The R2 issue tracker. Explore problems reported on Rivian R2s by issue, place, VIN range and date. Unofficial, and not connected to Rivian.</p>
-<p class="dim small" id="fresh" role="status">Loading reports…</p></header>
+<header class="top band"><nav aria-label="Main"><a class="logo" href="index.html" data-name>R2IT</a><a class="btn main" href="report.html">Add a report</a></nav>
+<div class="hero"><div><h1>How are new Rivian R2s turning out?</h1><p>Track window, panel gap and paint problems across deliveries. Look for patterns by month, place and VIN range.</p><p class="dim" id="fresh" role="status">Loading reports…</p></div><div id="car"></div></div></header>
 <main>
-<div class="filters" id="filters"></div>
-<div class="row"><strong id="count" aria-live="polite" tabindex="-1"></strong><button id="clear" hidden>Clear filters</button><button id="csv">Download these as CSV</button><button id="link">Copy link to this view</button></div>
-<p class="note small" id="few" hidden></p>
-<section id="rise" hidden><h2>More reports lately</h2><ul id="rising"></ul><p class="dim small">These are small numbers. Reports can also go up because more R2s are on the road, or because an issue was in the news. This does not show that an issue is becoming more common per car.</p></section>
-<section><h2>Reports by state</h2><div id="map" role="group" aria-label="Map of reports by state"></div><p class="dim small">NHTSA complaints use the owner's home state.</p></section>
-<div class="grid" id="charts"></div>
-<section><div class="head"><h2>Compare issues</h2><label><span>across</span><select id="across"></select></label></div>
-<div class="scroll" tabindex="0" role="region" aria-label="Table comparing issues"><table id="cross"></table></div></section>
-<section id="known" style="margin-top:28px"><h2>Recalls, bulletins and news</h2><p class="dim small">Sorted by part, next to the issue it is closest to. A notice here does not mean it caused the reports.</p><div id="notices"></div><button id="all-notices" hidden></button></section>
-<section id="said" style="margin-top:28px" hidden><h2>Mentions</h2><p class="dim small">Public posts found automatically and sorted by keywords. Nobody has checked them, and they are not in any count or chart above.</p><div id="mention-counts"></div><ul id="mentions" class="small"></ul></section>
-<section style="margin-top:28px"><h2>Reports</h2><div id="list"></div><button id="more" hidden>Show more</button></section>
+<div class="band"><div class="leads" id="leads"></div></div>
+<div class="band tools"><div class="filters" id="filters"></div>
+<div class="bar2"><strong id="count" aria-live="polite" tabindex="-1"></strong><button class="btn" id="more-filters" aria-expanded="false" hidden>More filters</button><button class="btn" id="clear" hidden>Clear filters</button><button class="btn" id="link">Copy link</button><button class="btn" id="csv">Download CSV</button></div></div>
+<section class="band" id="trends"><div class="head"><div><h2>Trends by issue</h2><p class="dim" id="trend-sub"></p></div><div class="seg" id="axis" role="group" aria-label="Show trends by"></div></div><div id="trend"></div><p class="dim small foot" id="trend-foot"></p><p class="dim small foot">The starting set comes from news articles, so it shows what got written about, not how common a problem is. A rise can also mean more R2s on the road, or more people talking about an issue. These are counts, not defect rates.</p></section>
+<section class="band two"><div><div class="head"><h2>By state</h2></div><div id="map" role="group" aria-label="Map of reports by state"></div><p class="dim small foot" id="map-foot"></p></div>
+<div><div class="head"><h2 id="side-title">By delivery center</h2><select class="pick2" id="side" aria-label="Chart shows"></select></div><div id="bars"></div></div></section>
+<section class="band"><div class="head"><h2>Compare issues</h2><label>Across<select class="pick2" id="across"></select></label></div><div class="scroll" tabindex="0" role="region" aria-label="Table comparing issues"><table id="cross"></table></div></section>
+<section class="band" id="said" hidden><div class="head"><div><h2>Mentions</h2><p class="dim">Public posts found automatically and sorted by keywords. Nobody has checked them, and they are not in any count above.</p></div></div><p id="mention-counts"></p><ul id="mentions" class="small"></ul></section>
+<section class="band"><div class="head"><h2>Reports</h2></div><div id="list"></div><button class="btn" id="more" hidden>Show more</button></section>
 </main>
-<footer class="dim small"><p>These are counts of reports, not defect rates. People with problems report more often, and nobody publishes deliveries per center. Delivery centers appear in the chart once they have five reports.</p>
-<p>NHTSA complaints are statements by owners that NHTSA has not verified. NHTSA gives the owner's city, not where the car was delivered. Issues are sorted by fixed keyword rules, which can be wrong.</p>
-<p>Safety problem? <a href="https://www.nhtsa.gov/report-a-safety-problem">Report it to NHTSA</a> too. Something here wrong, or about you? <a href="https://github.com/mjball/r2-issue-tracker/issues">Ask for a fix on GitHub</a>. That page is public, so leave out personal details.</p></footer>
-<script src="config.js"></script><script src="rules.js"></script><script src="news.js"></script><script src="map.js"></script><script src="app.js"></script><script src="fun.js"></script></body></html>
+<footer class="band"><div><p>Unofficial, and not connected to Rivian. People with problems report more often, and nobody publishes deliveries per center, so counts here are not rates. A delivery center is charted once it has five reports.</p>
+<p>NHTSA complaints are statements by owners that NHTSA has not verified. They give the owner's home city, not where the car was delivered. They are sorted by fixed keyword rules, which can be wrong.</p>
+<p>Safety problem? <a href="https://www.nhtsa.gov/report-a-safety-problem">Report it to NHTSA</a> too. Something here wrong, or about you? <a href="https://github.com/mjball/r2-issue-tracker/issues">Ask for a fix on GitHub</a>. That page is public, so leave out personal details.</p></div></footer>
+<script src="config.js"></script><script src="rules.js"></script><script src="map.js"></script><script src="car.js"></script><script src="app.js"></script></body></html>

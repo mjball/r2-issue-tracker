@@ -3,10 +3,10 @@
 // Paste this and Rules.gs into Extensions > Apps Script, run setup() once, then deploy as a web app.
 
 var COLUMNS = ['status', 'entry', 'maybe_same_as', 'why', 'source', 'issue', 'state', 'city', 'delivery_center', 'delivery_date',
-  'issue_date', 'reported_date', 'found', 'fixed', 'note', 'url', 'vin_range', 'id', 'source_id', 'nhtsa_id', 'vin11', 'vin6', 'email'];
+  'issue_date', 'reported_date', 'found', 'fixed', 'part', 'note', 'url', 'vin_range', 'id', 'source_id', 'nhtsa_id', 'vin11', 'vin6', 'email'];
 // Only these ever leave the sheet. vin6, vin11, email and nhtsa_id are not in the list on purpose.
 var PUBLIC = ['id', 'entry', 'maybe_same_as', 'status', 'source', 'source_id', 'url', 'issue', 'state', 'city', 'delivery_center',
-  'delivery_date', 'issue_date', 'reported_date', 'found', 'fixed', 'note', 'vin_range'];
+  'delivery_date', 'issue_date', 'reported_date', 'found', 'fixed', 'part', 'note', 'vin_range'];
 var MAX_REPORTS_A_DAY = 300;
 
 function setup() {
@@ -22,6 +22,7 @@ function setup() {
   }
   pick('status', ['New', 'Approved', 'Rejected']);
   pick('issue', ISSUES);
+  pick('part', PARTS);
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('TOKEN')) props.setProperty('TOKEN', Utilities.getUuid() + Utilities.getUuid());
   Logger.log('Your SHEET_TOKEN for GitHub: ' + props.getProperty('TOKEN'));
@@ -78,7 +79,7 @@ function doPost(e) {
   try {
     var body = JSON.parse(e.postData.contents);
     lock.waitLock(20000);
-    if (body.action === 'import') return json_(importNhtsa_(body));
+    if (body.action === 'import') return json_(import_(body));
     if (body.action === 'report') return json_(addReport_(body));
     return json_({ ok: false, error: 'Unknown request.' });
   } catch (err) {
@@ -87,13 +88,13 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
 }
 
-// Adds only complaints the sheet does not have, so edits you make to older rows are never overwritten.
-function importNhtsa_(body) {
+// Adds only complaints and starting reports the sheet does not have, so edits you make to older rows are never overwritten.
+function import_(body) {
   var token = PropertiesService.getScriptProperties().getProperty('TOKEN');
   if (!token || body.token !== token) return { ok: false, error: 'Wrong token.' };
   var sh = sheet_(), rows = rows_(sh), fresh = [];
   (body.rows || []).forEach(function (r) {
-    if (r.source !== 'NHTSA' || !/^\d+$/.test(r.source_id)) return;
+    if (r.source === 'NHTSA' ? !/^\d+$/.test(r.source_id) : !/^S-/.test(r.id) || !/^(News|Post)$/.test(r.source) || !r.source_id || !cleanUrl(r.url)) return;
     if (place_(r, rows).kind === 'same') return;
     r.status = 'Approved';
     rows.push(r); fresh.push(r);
@@ -113,7 +114,7 @@ function addReport_(body) {
   var url = post ? cleanUrl(q.url) : '';
   if (post && !url) return { ok: false, error: 'Add the full link to the post.' };
   var sh = sheet_(), rows = rows_(sh);
-  var today = rows.filter(function (r) { return r.source !== 'NHTSA' && r.reported_date === now; }).length;
+  var today = rows.filter(function (r) { return r.id.charAt(0) === 'R' && r.reported_date === now; }).length;
   if (today >= MAX_REPORTS_A_DAY) return { ok: false, error: 'The tracker is full for today. Please try again tomorrow.' };
   var vin6 = !post && /^\d{6}$/.test(q.vin6) ? q.vin6 : '';
   var row = {
@@ -122,6 +123,7 @@ function addReport_(body) {
     issue_date: DATE.test(q.issue_date) ? q.issue_date : '', reported_date: now,
     found: ['Before handover', 'At delivery', 'After delivery'].indexOf(q.found) < 0 ? '' : q.found,
     fixed: ['Yes', 'No', 'Waiting'].indexOf(q.fixed) < 0 ? '' : q.fixed,
+    part: PARTS.indexOf(q.part) < 0 ? '' : q.part,
     note: safe_(scrub(q.note), 280), url: post ? safe_(shownUrl(q.url), 400) : '', source_id: url, vin6: vin6, vin_range: vinRange(vin6),
     nhtsa_id: !post && /^\d{6,9}$/.test(q.nhtsa_id) ? q.nhtsa_id : '', email: post ? '' : safe_(q.email, 120), same_as: q.same_as,
   };

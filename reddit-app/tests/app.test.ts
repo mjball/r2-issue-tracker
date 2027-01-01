@@ -24,7 +24,7 @@ function world() {
 const send = async (path: string, body: object) => { const r = await app.request(path, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } }); expect(r.status).toBe(200); return r.json() as Promise<any>; };
 const newPost = (id: string) => send('/internal/on/post-create', { type: 'PostCreate', post: { id } });
 const reply = (postId: string, body: string, who = 't2_owner', parentId = 't1_bot0') => send('/internal/on/comment-create', { type: 'CommentCreate', comment: { postId, parentId, body }, author: { id: who } });
-const url = (id: string) => `https://reddit.com/r/RivianR2/comments/${id}`;
+const url = (id: string) => `https://reddit.com/r/rivianr2/comments/${id}`;
 const rows = async () => (await send('/external/reports', {})).posts;
 
 test('invite, yes, then the tracker gets a link and facts only', async () => {

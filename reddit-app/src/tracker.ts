@@ -37,7 +37,8 @@ const put = (postId: string, r: Report) => redis.hSet('reports', { [postId]: JSO
 
 export async function save(post: Post, facts: Facts): Promise<void> {
   // The short link. Reddit's usual link ends in words from the title, which the app promises not to copy.
-  const url = `https://reddit.com/r/${post.subredditName}/comments/${post.id.slice(3)}`;
+  // Same form as cleanUrl() on the website, so a post that someone also submitted by hand is recognised.
+  const url = `https://reddit.com/r/${post.subredditName}/comments/${post.id.slice(3)}`.toLowerCase();
   await put(post.id, { url, posted: post.createdAt.toISOString().slice(0, 10), checked: Date.now(), ...facts });
   await rewrite(post.id, say.added(facts));
 }

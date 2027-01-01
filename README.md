@@ -1,4 +1,4 @@
-# R2 issue tracker (working title)
+# R2IT, the R2 issue tracker
 
 A plain website for exploring problems reported on Rivian R2s. Unofficial. No AI runs in any refresh.
 

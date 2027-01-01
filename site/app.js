@@ -127,7 +127,7 @@ function csv(list) {
   return [[...cols, 'sources'], ...list.map(e => [...cols.map(c => e[c]), e.sources.map(s => `${s.type} ${s.ref} ${s.url}`.replace(/\s+/g, ' ').trim()).join('; ')])].map(r => r.map(cell).join(',')).join('\r\n');
 }
 $('csv').onclick = () => {
-  const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csv(all.filter(e => matches(e)))], { type: 'text/csv' })), download: 'r2-reports.csv' });
+  const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csv(all.filter(e => matches(e)))], { type: 'text/csv' })), download: 'r2it-reports.csv' });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
 };
 $('link').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(location.href); } catch { ok = false; } $('link').textContent = ok ? 'Copied' : 'Copy the address bar instead'; setTimeout(() => $('link').textContent = 'Copy link to this view', 2000); };
@@ -135,7 +135,7 @@ $('clear').onclick = () => { for (const k in on) delete on[k]; $('f-q').value = 
 $('more').onclick = () => { limit += PAGE; draw(); };
 $('across').append(...['state', 'vin', 'happened', 'delivered', 'center', 'found', 'source'].map(k => el('option', { value: k, textContent: dim(k).name })));
 $('across').onchange = draw;
-document.title = SITE_NAME; document.querySelector('[data-name]').textContent = SITE_NAME;
+document.title = SITE_NAME + ': R2 issue tracker'; document.querySelector('[data-name]').textContent = SITE_NAME;
 
 fetch('data/reports.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
   all = d.entries;

@@ -1,6 +1,6 @@
 // Turns stored rows into what the site publishes: one entry per car and issue.
 import '../site/rules.js';
-const { matchReport, vinRange, shownUrl, cleanUrl, scrub, ISSUES, PARTS } = globalThis.R2Rules;
+const { matchReport, vinRange, shownUrl, cleanUrl, scrub, ISSUES, PARTS, FOUND } = globalThis.R2Rules;
 
 // Without the sheet (before it is set up) the same matching runs here, in memory.
 export function assign(rows) {
@@ -30,12 +30,22 @@ export function readStarting(list) {
     for (const f of ['issue_date', 'delivery_date', 'reported_date']) if (!day.test(p[f] ?? '')) bad(`${f} must be YYYY-MM-DD or empty`);
     if (!p.reported_date) bad('needs reported_date, the day it was published');
     if (p.vin_range && !/^(Under 1,000|[1-9]\d{0,2},000s)$/.test(p.vin_range)) bad('vin_range must look like "23,000s"');
-    if (p.found && !['Before handover', 'At delivery', 'After delivery'].includes(p.found)) bad('unknown found');
+    if (p.found && !FOUND.includes(p.found)) bad('unknown found');
     if (p.fixed && !['Yes', 'No', 'Waiting'].includes(p.fixed)) bad('unknown fixed');
     if ((p.note ?? '').length > 280) bad('note is over 280 characters');
     const row = { id: 'S-' + p.id, source: p.source, source_id: p.id, status: 'Approved' };
     for (const f of ['url', 'issue', 'part', 'state', 'city', 'delivery_center', 'delivery_date', 'issue_date', 'reported_date', 'found', 'fixed', 'vin_range', 'note']) row[f] = p[f] ?? '';
     return row;
+  });
+}
+
+// Facts a person read in the full complaint that the keyword rules miss (data/corrections.json):
+// when it showed up, and extra problems named in the same complaint.
+export function correct(rows, fixes) {
+  const check = x => { if ((x.issue && !ISSUES.includes(x.issue)) || (x.part && !PARTS.includes(x.part)) || (x.found && !FOUND.includes(x.found))) throw new Error('data/corrections.json: unknown value in ' + JSON.stringify(x)); return x; };
+  return rows.flatMap(r => {
+    const f = fixes[r.source_id];
+    return f ? [{ ...r, ...check(f.set ?? {}) }, ...(f.add ?? []).map((a, i) => ({ ...r, issue_date: '', fixed: '', part: '', ...check(a), id: `${r.id}-${i + 2}` }))] : [r];
   });
 }
 

@@ -3,7 +3,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Add a report · R2IT</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
 <header class="top band"><nav aria-label="Main"><a class="logo" href="index.html" data-name>R2IT</a><a href="index.html">Explore the data</a></nav>
-<div class="formtop"><h1>Add a report</h1><p>One report per issue. No account needed. A person checks each report before it appears.</p>
+<div class="formtop"><h1>Add a report</h1><p>Anything wrong with your new R2 counts, big or small. One report per issue, no account needed. A person checks each report before it appears.</p>
 <p class="note" id="closed" hidden>Reports are not open yet. You can look through the form, but it will not send.</p></div></header>
 <main class="band"><form id="form" novalidate>
 <fieldset><legend>What are you adding?</legend>
@@ -13,7 +13,7 @@
 <fieldset><legend>The issue</legend>
 <label>Issue<select id="issue" required></select></label>
 <div id="issue-more"><div class="pair"><label>When it happened<input id="issue_date" type="date"></label>
-<label>When it was found<select id="found"><option value="">Not sure</option><option>Before handover</option><option>At delivery</option><option>After delivery</option></select></label>
+<label>When it showed up<select id="found"><option value="">Not sure</option><option value="Before handover">Before I took delivery</option><option>At delivery</option><option value="First week">In the first week</option><option value="Later">Later</option></select></label>
 <label>Where on the car<select id="part"></select></label>
 <label>Fixed?<select id="fixed"><option value="">Not sure</option><option>Yes</option><option>Waiting</option><option>No</option></select></label></div></div>
 <label>What happened, in a sentence or two. This is public, so leave out names, phone numbers and plates.<textarea id="note" rows="3" maxlength="280"></textarea></label></fieldset>

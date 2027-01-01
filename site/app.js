@@ -8,11 +8,11 @@ const month = s => s ? s.slice(0, 7) : '';
 const showMonth = s => s ? `${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}` : s;
 const vinSort = s => s.startsWith('Under') ? 0 : parseInt(s, 10);
 const vinName = k => k ? k + ',000s' : 'Under 1,000';
-const LEADS = R2Rules.BUILD_ISSUES.slice(0, 3);
 const MIN_CENTER = 5, PAGE = 25;
 
 // Every way to slice the data. Filters, charts and the comparison table are all built from this list.
 const DIMS = [
+  { key: 'area', name: 'Area', get: e => [R2Rules.groupOf(e.issue)] },
   { key: 'issue', name: 'Issue', get: e => [e.issue] },
   { key: 'state', name: 'State', get: e => [e.state] },
   { key: 'center', name: 'Delivery center', get: e => [e.delivery_center], min: MIN_CENTER },
@@ -20,18 +20,21 @@ const DIMS = [
   { key: 'part', name: 'Part of the car', get: e => [e.part] },
   { key: 'happened', name: 'Month it happened', get: e => [month(R2Rules.trendDate(e))], show: showMonth, sort: (a, b) => a.localeCompare(b) },
   { key: 'delivered', name: 'Month delivered', get: e => [month(e.delivery_date)], show: showMonth, sort: (a, b) => a.localeCompare(b) },
-  { key: 'found', name: 'When it was found', get: e => [e.found] },
+  { key: 'found', name: 'When it showed up', get: e => [timing(e)] },
   { key: 'fixed', name: 'Fixed?', get: e => [e.fixed] },
   { key: 'source', name: 'Source', get: e => [...new Set(e.sources.map(s => s.type))] },
 ];
-const MORE = ['happened', 'delivered', 'found', 'fixed', 'source'];
+// The site opens on problems a quality check could have caught: present at handover, or showing within a week.
+const { timing } = R2Rules, EARLY = ['Before handover', 'At delivery', 'First week'];
+const VIEWS = { '': e => EARLY.includes(timing(e)), later: e => timing(e) === 'Later', unknown: e => timing(e) === 'Not known', all: () => true };
+const MORE = ['part', 'happened', 'delivered', 'found', 'fixed', 'source'];
 let moreOpen = false;
 const dim = key => DIMS.find(d => d.key === key);
 const show = (d, v) => d.show ? d.show(v) : v;
 let all = [], mentions = [], today = '', limit = PAGE, side = 'center', axis = 'happened';
 const on = {}; // active filters, key -> value; `q` is the search box
 
-const matches = (e, skip) => DIMS.every(d => d.key === skip || !on[d.key] || d.get(e).includes(on[d.key]))
+const matches = (e, skip) => (skip === 'when' || VIEWS[on.when ?? ''](e)) && DIMS.every(d => d.key === skip || !on[d.key] || d.get(e).includes(on[d.key]))
   && (!on.q || [e.note, e.city, e.issue, e.id, ...e.sources.map(s => s.ref)].join(' ').toLowerCase().includes(on.q.toLowerCase()));
 function tally(list, d) {
   const m = new Map();
@@ -48,7 +51,7 @@ function drawFilters() {
   $('filters').replaceChildren(...have.filter(d => open || !extra.includes(d)).map(d => {
     const opts = tally(all, d);
     const s = el('select', { id: 'f-' + d.key }, el('option', { value: '', textContent: 'Any' }),
-      ...opts.map(([v, n]) => el('option', { value: v, textContent: `${show(d, v)} (${n})` })));
+      ...opts.map(([v]) => el('option', { value: v, textContent: show(d, v) })));
     s.onchange = () => set(d.key, s.value);
     return el('label', {}, d.name, s);
   }), el('label', {}, 'Search', Object.assign(el('input', { id: 'f-q', type: 'search' }), { oninput: e => set('q', e.target.value.trim()) })));
@@ -56,15 +59,18 @@ function drawFilters() {
 
 // Everything here ignores its own filter, so the other rows stay visible to compare and click.
 const caught = e => e.found === 'Before handover';
-function leads() {
-  const list = all.filter(e => matches(e, 'issue')), up = new Map(R2Rules.recent(list, today).map(x => [x.issue, x]));
-  $('leads').replaceChildren(...LEADS.map(k => {
-    const mine = list.filter(e => e.issue === k), early = mine.filter(caught).length, r = up.get(k);
-    const say = !mine.length ? 'No reports yet' : [r?.now && `${r.now} dated in the last 30 days`, early && `${early} caught before handover`].filter(Boolean).join(', ') || (mine.some(R2Rules.trendDate) ? 'None dated in the last 30 days' : 'Date not given');
-    const b = el('button', { type: 'button', className: 'lead3', id: 'l-' + k }, el('b', { textContent: mine.length }), el('strong', { textContent: k }), el('span', { textContent: say }));
-    b.setAttribute('aria-pressed', on.issue === k); b.onclick = () => set('issue', on.issue === k ? '' : k); return b;
+function views() {
+  const list = all.filter(e => matches(e, 'when')), n = k => list.filter(VIEWS[k]).length, t = k => list.filter(e => timing(e) === k).length;
+  $('views').replaceChildren(...[['', 'At delivery or in the first week', `${t('Before handover')} stopped before handover, ${t('At delivery')} at delivery, ${t('First week')} in the first week`],
+    ['later', 'Later', 'After the first week'], ['unknown', 'Not known', 'The report does not say when'], ['all', 'All reports', 'Everything in the catalog']].map(([k, name, say]) => {
+    const b = el('button', { type: 'button', className: 'view', id: 'v-' + k }, el('b', { textContent: n(k) }), el('strong', { textContent: name }), el('span', { textContent: say }));
+    b.setAttribute('aria-pressed', (on.when ?? '') === k); b.onclick = () => set('when', k); return b;
   }));
-  for (const m of document.querySelectorAll('.mark')) m.classList.toggle('on', on.issue === m.dataset.issue);
+  const now = all.filter(e => matches(e, 'area'));
+  for (const m of document.querySelectorAll('.mark')) {
+    const a = m.dataset.area, t = m.querySelector('text'); t.dataset.name ??= t.textContent;
+    t.textContent = `${t.dataset.name} ${now.filter(e => R2Rules.groupOf(e.issue) === a).length}`; m.classList.toggle('on', on.area === a);
+  }
 }
 
 // Every step on the axis is drawn, including empty ones, so a gap in time or VINs looks like a gap.
@@ -82,31 +88,33 @@ function trends() {
   const short = (c, i) => { if (axis === 'vin') return c.replace(',000s', 'k').replace('Under 1,000', '0k'); return i && !c.endsWith('-01') ? MON[+c.slice(5) - 1] : `${MON[+c.slice(5) - 1]} ’${c.slice(2, 4)}`; };
   const every = Math.ceil(cols.length / (innerWidth < 620 ? 7 : 12));
   const row = k => {
-    const n = list.filter(e => e.issue === k).length, r = up.get(k) ?? { now: 0, before: 0 }, big = LEADS.includes(k);
+    const n = list.filter(e => e.issue === k).length, r = up.get(k) ?? { now: 0, before: 0 };
     const bits = cols.map(c => { const v = count(k, c), i = el('i', { className: v ? '' : 'z', title: `${k}, ${show(d, c)}: ${v}` }); i.style.setProperty('--h', `${v / top * 100}%`); return i; });
-    const plot = el('span', { className: 'cols' }, ...bits); plot.setAttribute('aria-hidden', 'true');
-    const b = el('button', { type: 'button', className: 'trend trow' + (big ? ' big' : ''), id: 't-' + k }, el('span', { className: 'n', textContent: k }), plot, el('b', {}, String(n), el('span', { className: 'sr', textContent: ' reports in total,' })),
+    const dated = cols.some(c => count(k, c)), plot = dated ? el('span', { className: 'cols' }, ...bits) : el('span', { className: 'nodate', textContent: { happened: 'No dates given', delivered: 'No delivery dates given', vin: 'No VIN ranges given' }[axis] }); plot.setAttribute('aria-hidden', 'true');
+    const b = el('button', { type: 'button', className: 'trend trow', id: 't-' + k }, el('span', { className: 'n', textContent: k }), plot, el('b', {}, String(n), el('span', { className: 'sr', textContent: ' reports in total,' })),
       el('span', { className: 'r' + (r.now >= 3 && r.now >= 2 * r.before ? ' up' : '') }, r.now ? `+${r.now}` : '0', el('span', { className: 'sr', textContent: ' in the last 30 days' })));
     b.setAttribute('aria-pressed', on.issue === k); b.onclick = () => set('issue', on.issue === k ? '' : k); return b;
   };
-  const block = (name, ks) => ks.length ? [el('h3', { className: 'group', textContent: name }), ...ks.map(row)] : [];
-  const by = (a, b) => list.filter(e => e.issue === b).length - list.filter(e => e.issue === a).length;
-  const build = [...LEADS, ...R2Rules.BUILD_ISSUES.slice(3).filter(k => used.has(k)).sort(by)], rest = R2Rules.SYSTEM_ISSUES.filter(k => used.has(k)).sort(by);
+  const size = k => list.filter(e => e.issue === k).length, sum = g => g.issues.reduce((n, k) => n + size(k), 0);
+  const groups = R2Rules.GROUPS.filter(sum).sort((a, b) => (a.name === 'Other') - (b.name === 'Other') || sum(b) - sum(a));
+  const none = R2Rules.ISSUES.filter(k => k !== 'No problems' && !all.some(e => e.issue === k));
+  $('none').textContent = none.length ? `In the catalog, with no reports yet: ${none.join('; ')}.` : '';
   const marks = el('span', { className: 'cols' }, ...cols.map((c, i) => el('i', { textContent: i % every ? '' : short(c, i) })));
   const ax = el('div', { className: 'trend axis' }, el('span'), marks); ax.setAttribute('aria-hidden', 'true');
   const th = el('div', { className: 'trend thead' }, ...['Issue', show0(), 'Total', '30 days'].map(t => el('span', { textContent: t }))); th.setAttribute('aria-hidden', 'true');
-  $('trend').replaceChildren(th, ...block('Build and delivery', build), ...block('How the car works', rest), ax);
+  $('trend').replaceChildren(th, ...groups.flatMap(g => [el('h3', { className: 'group' }, g.name, el('span', { textContent: sum(g) })), ...g.issues.filter(k => used.has(k)).sort((a, b) => size(b) - size(a)).map(row)]), ax);
+  if (!groups.length) $('trend').replaceChildren(el('p', { className: 'blank', textContent: 'No reports match these filters.' }));
   $('trend-sub').textContent = { happened: 'Reports per month. Select an issue to filter the page.', delivered: 'Reports by the month the car was delivered.', vin: 'Reports per 1,000 VINs, in build order. A cluster can point to one production batch.' }[axis];
   const blank = list.filter(e => !d.get(e)[0]).length;
   $('trend-foot').textContent = blank ? `${blank} of ${list.length} reports do not give the ${{ vin: 'VIN range', delivered: 'delivery date', happened: 'date it happened' }[axis]}, so they are in the totals but not in the columns${axis === 'happened' ? ' or the 30-day count' : ''}.` : '';
-  $('axis').replaceChildren(...[['happened', 'Month it happened'], ['delivered', 'Month delivered'], ['vin', 'VIN range']].map(([k, t]) => { const b = el('button', { type: 'button', id: 'a-' + k, textContent: t }); b.setAttribute('aria-pressed', axis === k); b.onclick = () => { axis = k; draw(); }; return b; }));
+  $('axis').replaceChildren(...[['happened', 'Month'], ['delivered', 'Delivery month'], ['vin', 'VIN range']].map(([k, t]) => { const b = el('button', { type: 'button', id: 'a-' + k, textContent: t }); b.setAttribute('aria-pressed', axis === k); b.onclick = () => { axis = k; draw(); }; return b; }));
 }
 const show0 = () => axis === 'vin' ? 'By VIN range' : 'By month';
 
 function bars() {
   const d = dim(side), rows = tally(all.filter(e => matches(e, d.key)), d), kept = rows.filter(r => r[1] >= (d.min ?? 1) || on[d.key] === r[0]);
   const top = Math.max(1, ...kept.map(r => r[1])), blank = all.filter(e => matches(e, d.key) && !d.get(e).some(Boolean)).length, held = rows.length - kept.length;
-  $('side-title').textContent = { center: 'By delivery center', part: 'By part of the car', found: 'By when it was found', fixed: 'Fixed or not', source: 'By source' }[side];
+  $('side-title').textContent = { center: 'By delivery center', part: 'By part of the car', found: 'By when it showed up', area: 'By area', fixed: 'Fixed or not', source: 'By source' }[side];
   const out = kept.slice(0, 12).map(([v, n]) => {
     const i = el('i'); i.style.width = `${n / top * 100}%`;
     const b = el('button', { className: 'bar', type: 'button', id: `b-${d.key}-${v}` }, el('span', { textContent: show(d, v) }), el('span', {}, i), el('b', { textContent: n }));
@@ -156,14 +164,15 @@ function drawMentions() {
 
 function report(e) {
   const facts = [e.city && e.state ? `${e.city}, ${e.state}` : e.state, e.issue_date ? `happened ${day(e.issue_date)}` : e.reported_date && `reported ${day(e.reported_date)}`, e.delivery_date && `delivered ${day(e.delivery_date)}`,
-    e.delivery_center && `from ${e.delivery_center}`, e.vin_range && `VIN ${e.vin_range}`, e.part, e.found !== 'Before handover' && e.found, e.fixed && `fixed: ${e.fixed.toLowerCase()}`].filter(Boolean).join(' · ');
+    e.delivery_center && `from ${e.delivery_center}`, e.vin_range && `VIN ${e.vin_range}`, e.part && e.part.toLowerCase(), !caught(e) && { 'At delivery': 'at delivery', 'First week': 'in the first week', Later: 'after the first week' }[timing(e)], e.fixed && `fixed: ${e.fixed.toLowerCase()}`].filter(Boolean).join(' · ');
   const src = el('p', { className: 'small' }, 'Sources: ');
   e.sources.forEach((s, i) => {
     const words = s.type === 'NHTSA' ? `NHTSA complaint ${s.ref}` : s.type === 'Owner' ? 'Owner report' : `${s.type === 'News' ? 'News report,' : 'Post on'} ${s.url ? s.url.split('/')[2].replace(/^www\./, '') : 'the web'}`;
     src.append(i ? ', ' : '', /^https:\/\//.test(s.url) ? el('a', { href: s.url, textContent: words, rel: 'noopener nofollow ugc' }) : words);
   });
   const left = el('div', {}, el('h3', { textContent: e.issue }), el('p', { className: 'dim small', textContent: facts }));
-  if (caught(e)) left.append(el('span', { className: 'tag', textContent: 'Caught before handover' }));
+  if (caught(e)) left.append(el('span', { className: 'tag', textContent: 'Stopped before handover' }));
+  if (timing(e) === 'Not known') left.append(el('span', { className: 'tag dim', textContent: 'Timing not known' }));
   if (e.maybe_same_as) left.append(el('span', { className: 'tag', textContent: `Possible duplicate of ${e.maybe_same_as.replace(/^N(?=\d)/, 'NHTSA ')}` }));
   const right = el('div'); if (e.note) right.append(el('p', { textContent: e.note })); right.append(src);
   const n = el('article', { className: 'report', id: e.id }, left, right);
@@ -171,13 +180,13 @@ function report(e) {
 }
 
 function draw() {
-  const list = all.filter(e => matches(e)), active = Object.keys(on).length;
+  const list = all.filter(e => matches(e)), active = Object.keys(on).filter(k => k !== 'when').length;
   for (const d of DIMS) { const s = $('f-' + d.key); if (s) { s.value = on[d.key] ?? ''; s.classList.toggle('set', !!on[d.key]); } }
   if ($('f-q') !== document.activeElement) $('f-q').value = on.q ?? '';
-  $('count').textContent = active ? `${list.length} of ${all.length} reports` : `${all.length} reports`;
+  $('count').textContent = list.length < all.length ? `${list.length} of ${all.length} reports` : `${all.length} reports`;
   $('clear').hidden = !active;
   const focus = document.activeElement?.id;
-  leads(); trends(); map(); bars(); drawMentions();
+  views(); trends(); map(); bars(); drawMentions();
   if (focus && $(focus) && document.activeElement?.id !== focus) $(focus).focus({ preventScroll: true }); // redrawing must not lose the keyboard position
   cross(list);
   $('list').replaceChildren(...(list.length ? list.slice(0, limit).map(report) : [el('p', { className: 'empty', textContent: 'No reports match these filters.' })]));
@@ -189,8 +198,8 @@ function draw() {
 // Cells that start with = + - @ could run as formulas in a spreadsheet, so they get a leading quote.
 const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 function csv(list) {
-  const cols = ['id', 'issue', 'state', 'city', 'delivery_center', 'vin_range', 'issue_date', 'delivery_date', 'reported_date', 'found', 'fixed', 'part', 'maybe_same_as', 'note'];
-  return [[...cols, 'sources'], ...list.map(e => [...cols.map(c => e[c]), e.sources.map(s => `${s.type} ${s.ref} ${s.url}`.replace(/\s+/g, ' ').trim()).join('; ')])].map(r => r.map(cell).join(',')).join('\r\n');
+  const cols = ['id', 'issue', 'state', 'city', 'delivery_center', 'vin_range', 'issue_date', 'delivery_date', 'reported_date', 'fixed', 'part', 'when', 'maybe_same_as', 'note'];
+  return [[...cols, 'sources'], ...list.map(e => [...cols.map(c => c === 'when' ? timing(e) : e[c]), e.sources.map(s => `${s.type} ${s.ref} ${s.url}`.replace(/\s+/g, ' ').trim()).join('; ')])].map(r => r.map(cell).join(',')).join('\r\n');
 }
 $('csv').onclick = () => {
   const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csv(all.filter(e => matches(e)))], { type: 'text/csv' })), download: 'r2it-reports.csv' });
@@ -198,20 +207,20 @@ $('csv').onclick = () => {
 };
 $('link').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(location.href); } catch { ok = false; } $('link').textContent = ok ? 'Copied' : 'Copy the address bar instead'; setTimeout(() => $('link').textContent = 'Copy link', 2000); };
 $('more-filters').onclick = () => { moreOpen = $('more-filters').getAttribute('aria-expanded') !== 'true'; if (!moreOpen) for (const k of MORE) delete on[k]; drawFilters(); draw(); };
-$('clear').onclick = () => { for (const k in on) delete on[k]; $('f-q').value = ''; limit = PAGE; draw(); $('count').focus(); };
+$('clear').onclick = () => { for (const k in on) if (k !== 'when') delete on[k]; $('f-q').value = ''; limit = PAGE; draw(); $('count').focus(); };
 $('more').onclick = () => { limit += PAGE; draw(); };
 $('across').append(...['state', 'happened', 'vin', 'delivered', 'center', 'part', 'found', 'source'].map(k => el('option', { value: k, textContent: dim(k).name })));
 $('across').onchange = draw;
-$('side').append(...['center', 'part', 'found', 'fixed', 'source'].map(k => el('option', { value: k, textContent: dim(k).name })));
+$('side').append(...['center', 'area', 'part', 'found', 'fixed', 'source'].map(k => el('option', { value: k, textContent: dim(k).name })));
 $('side').onchange = () => { side = $('side').value; draw(); };
 $('car').innerHTML = CAR; // our own fixed drawing, never report text
-for (const m of document.querySelectorAll('.mark')) m.onclick = () => set('issue', on.issue === m.dataset.issue ? '' : m.dataset.issue);
+for (const m of document.querySelectorAll('.mark')) m.onclick = () => set('area', on.area === m.dataset.area ? '' : m.dataset.area);
 let wide = innerWidth; addEventListener('resize', () => { if ((wide < 620) !== (innerWidth < 620)) { wide = innerWidth; if (all.length) draw(); } });
 document.title = SITE_NAME + ': R2 issue tracker'; document.querySelector('[data-name]').textContent = SITE_NAME;
 
 fetch('data/reports.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
   all = d.entries.filter(e => e.issue !== 'No problems'); today = d.checked; mentions = d.mentions ?? [];
-  for (const [k, v] of new URLSearchParams(location.search)) if (v && (k === 'q' || dim(k))) on[k] = v;
+  for (const [k, v] of new URLSearchParams(location.search)) if (v && (k === 'q' || dim(k) || (k === 'when' && Object.hasOwn(VIEWS, v)))) on[k] = v;
   drawFilters();
   $('fresh').textContent = `Last checked ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}. ${all.length} reports so far, including every R2 complaint filed with NHTSA.`;
   if (Date.now() - Date.parse(d.checked) > 3 * 864e5) $('fresh').textContent = `The daily update has not worked since ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}, so newer reports are missing.`;

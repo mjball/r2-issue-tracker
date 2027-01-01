@@ -5,18 +5,21 @@
 <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
 <header><nav class="small"><a href="index.html" aria-current="page">Explore</a><a href="report.html">Add a report</a></nav>
 <h1 data-name>R2IT</h1>
-<p>The R2 issue tracker. Explore problems reported on Rivian R2s by issue, place, VIN range and date. Unofficial, and not connected to Rivian.</p>
+<p id="tag">The R2 issue tracker. Explore problems reported on Rivian R2s by issue, place, VIN range and date. Unofficial, and not connected to Rivian.</p>
 <p class="dim small" id="fresh" role="status">Loading reports…</p></header>
 <main>
 <div class="filters" id="filters"></div>
 <div class="row"><strong id="count" aria-live="polite"></strong><button id="clear" hidden>Clear filters</button><button id="csv">Download these as CSV</button><button id="link">Copy link to this view</button></div>
 <p class="note small" id="few" hidden></p>
+<section><h2>Reports by state</h2><div id="map" role="group" aria-label="Map of reports by state"></div><p class="dim small">NHTSA complaints use the owner's home state.</p></section>
 <div class="grid" id="charts"></div>
 <section><div class="head"><h2>Compare issues</h2><label><span>across</span><select id="across"></select></label></div>
 <div class="scroll"><table id="cross"></table></div></section>
+<section id="known" style="margin-top:28px"><h2>Recalls, bulletins and news</h2><p class="dim small">Sorted by part, next to the issue it is closest to. A notice here does not mean it caused the reports.</p><div id="notices"></div><button id="all-notices" hidden></button></section>
+<section id="said" style="margin-top:28px" hidden><h2>Mentions</h2><p class="dim small">Public posts found automatically and sorted by keywords. Nobody has checked them, and they are not in any count or chart above.</p><div id="mention-counts"></div><ul id="mentions" class="small"></ul></section>
 <section style="margin-top:28px"><h2>Reports</h2><div id="list"></div><button id="more" hidden>Show more</button></section>
 </main>
 <footer class="dim small"><p>These are counts of reports, not defect rates. People with problems report more often, and nobody publishes deliveries per center. Delivery centers appear in the chart once they have five reports.</p>
 <p>NHTSA complaints are statements by owners that NHTSA has not verified. NHTSA gives the owner's city, not where the car was delivered. Issues are sorted by fixed keyword rules, which can be wrong.</p>
 <p>Safety problem? <a href="https://www.nhtsa.gov/report-a-safety-problem">Report it to NHTSA</a> too.</p></footer>
-<script src="config.js"></script><script src="rules.js"></script><script src="app.js"></script></body></html>
+<script src="config.js"></script><script src="rules.js"></script><script src="news.js"></script><script src="map.js"></script><script src="app.js"></script><script src="fun.js"></script></body></html>

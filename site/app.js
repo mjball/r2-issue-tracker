@@ -23,7 +23,7 @@ const DIMS = [
 ];
 const dim = key => DIMS.find(d => d.key === key);
 const show = (d, v) => d.show ? d.show(v) : v;
-let all = [], limit = PAGE, where = 'state', when = 'happened';
+let all = [], notices = [], mentions = [], openNotices = false, limit = PAGE, where = 'center', when = 'happened';
 const on = {}; // active filters, key -> value; `q` is the search box
 
 const matches = (e, skip) => DIMS.every(d => d.key === skip || !on[d.key] || d.get(e).includes(on[d.key]))
@@ -53,7 +53,7 @@ function chart(d, title, swap) {
   const box = el('section', {}, el('div', { className: 'head' }, el('h2', { textContent: title }), ...(swap ? [swap] : [])));
   for (const [v, n] of kept) {
     const i = el('i'); i.style.width = `${n / top * 100}%`;
-    const b = el('button', { className: 'bar', type: 'button' }, el('span', { textContent: show(d, v) }), el('span', {}, i), el('b', { textContent: n }));
+    const b = el('button', { className: 'bar', type: 'button', id: `b-${d.key}-${v}` }, el('span', { textContent: show(d, v) }), el('span', {}, i), el('b', { textContent: n }));
     b.setAttribute('aria-pressed', on[d.key] === v);
     b.onclick = () => set(d.key, on[d.key] === v ? '' : v);
     box.append(b);
@@ -84,6 +84,39 @@ function cross(list) {
     })))));
 }
 
+function map() {
+  const d = dim('state'), n = new Map(tally(all.filter(e => matches(e, 'state')), d)), top = Math.max(1, ...n.values());
+  $('map').replaceChildren(...TILES.map(([s, x, y]) => {
+    const c = n.get(s) ?? 0, t = el(c ? 'button' : 'span', { className: c ? 'tile on' : 'tile' }, s, ...(c ? [el('b', { textContent: c })] : []));
+    t.style.gridArea = `${y + 1} / ${x + 1}`;
+    if (c) { t.type = 'button'; t.id = 'm-' + s; t.style.setProperty('--a', `${12 + 33 * c / top}%`); t.setAttribute('aria-pressed', on.state === s); t.setAttribute('aria-label', `${s}: ${c} ${c === 1 ? 'report' : 'reports'}`); t.onclick = () => set('state', on.state === s ? '' : s); }
+    return t;
+  }));
+}
+
+const link = (href, words) => /^https:\/\//.test(href) ? el('a', { href, textContent: words, rel: 'noopener nofollow ugc' }) : words;
+// Notices and news are about the whole country, so only the issue filter applies to them.
+function known() {
+  const list = [...notices, ...NEWS.map(n => ({ ...n, kind: 'News' }))].filter(n => !on.issue || n.issue === on.issue).sort((a, b) => b.date.localeCompare(a.date));
+  const nth = {}, some = openNotices || on.issue ? list : list.filter(n => (nth[n.kind] = (nth[n.kind] ?? 0) + 1) <= 2); // the newest two of each kind
+  $('notices').replaceChildren(...(some.length ? some.map(n => {
+    const by = n.kind === 'News' ? n.from : n.kind === 'Recall' ? `NHTSA ${n.id}` : `Rivian ${n.id}`;
+    const size = n.vehicles ? ` · up to ${n.vehicles.toLocaleString('en-US')} ${n.other_models ? 'vehicles, including R1s' : 'R2s'}` : '';
+    return el('article', { className: 'report' }, el('h3', { textContent: `${n.kind}: ${n.issue}` }), el('p', { className: 'dim small' }, `${day(n.date)}${size} · `, link(n.url, by)), el('p', { textContent: n.text }));
+  }) : [el('p', { textContent: `No recall, bulletin or news for ${on.issue} yet.` })]));
+  $('all-notices').hidden = !!on.issue || (!openNotices && some.length === list.length);
+  $('all-notices').textContent = openNotices ? 'Show fewer' : `Show all ${list.length}`;
+}
+
+function drawMentions() {
+  $('said').hidden = !mentions.length;
+  if (!mentions.length) return;
+  const list = mentions.filter(m => (!on.issue || m.issue === on.issue) && (!on.state || m.state === on.state) && (!on.happened || month(m.date) === on.happened));
+  const n = new Map(); for (const m of list) n.set(m.issue, (n.get(m.issue) ?? 0) + 1);
+  $('mention-counts').textContent = [...n].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ') || 'None match these filters.';
+  $('mentions').replaceChildren(...list.slice(0, 50).map(m => el('li', {}, link(m.url, `${m.issue} on ${m.from}`), [m.state, day(m.date)].filter(Boolean).map(x => ', ' + x).join(''))));
+}
+
 function report(e) {
   const facts = [e.city && e.state ? `${e.city}, ${e.state}` : e.state, e.issue_date && `happened ${day(e.issue_date)}`, e.delivery_date && `delivered ${day(e.delivery_date)}`,
     e.delivery_center && `from ${e.delivery_center}`, e.vin_range && `VIN ${e.vin_range}`, e.found, e.fixed && `fixed: ${e.fixed.toLowerCase()}`].filter(Boolean).join(' · ');
@@ -106,15 +139,16 @@ function draw() {
   $('count').textContent = active ? `${list.length} of ${all.length} reports` : `${all.length} reports`;
   $('clear').hidden = !active;
   const focus = document.activeElement?.id;
+  map(); known(); drawMentions();
   $('charts').replaceChildren(chart(dim('issue'), 'What goes wrong'),
-    chart(dim(where), 'Where', swapper('where', ['state', 'center'], where, v => where = v)),
+    chart(dim(where), 'Where', swapper('where', ['center', 'state'], where, v => where = v)),
     chart(dim(when), 'When', swapper('when', ['happened', 'delivered'], when, v => when = v)),
     chart(dim('vin'), 'VIN range'));
-  if (focus === 'where' || focus === 'when') $(focus).focus();
+  if (focus && $(focus) && document.activeElement?.id !== focus) $(focus).focus({ preventScroll: true }); // redrawing must not lose the keyboard position
   cross(list);
   $('few').hidden = list.length >= 30 || !all.length;
   $('few').textContent = `With only ${list.length} ${list.length === 1 ? 'report' : 'reports'} here, a difference between places or VIN ranges may be chance.`;
-  $('list').replaceChildren(...(list.length ? list.slice(0, limit).map(report) : [el('p', { textContent: 'No reports match these filters.' })]));
+  $('list').replaceChildren(...(list.length ? list.slice(0, limit).map(report) : [el('p', { className: 'empty', textContent: globalThis.NOTHING ?? 'No reports match these filters.' })]));
   $('more').hidden = list.length <= limit;
   const q = new URLSearchParams(on).toString();
   try { history.replaceState(null, '', q ? '?' + q : location.pathname); } catch {}
@@ -132,13 +166,14 @@ $('csv').onclick = () => {
 };
 $('link').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(location.href); } catch { ok = false; } $('link').textContent = ok ? 'Copied' : 'Copy the address bar instead'; setTimeout(() => $('link').textContent = 'Copy link to this view', 2000); };
 $('clear').onclick = () => { for (const k in on) delete on[k]; $('f-q').value = ''; limit = PAGE; draw(); };
+$('all-notices').onclick = () => { openNotices = !openNotices; draw(); };
 $('more').onclick = () => { limit += PAGE; draw(); };
 $('across').append(...['state', 'vin', 'happened', 'delivered', 'center', 'found', 'source'].map(k => el('option', { value: k, textContent: dim(k).name })));
 $('across').onchange = draw;
 document.title = SITE_NAME + ': R2 issue tracker'; document.querySelector('[data-name]').textContent = SITE_NAME;
 
 fetch('data/reports.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
-  all = d.entries;
+  all = d.entries; notices = d.notices ?? []; mentions = d.mentions ?? [];
   drawFilters();
   for (const [k, v] of new URLSearchParams(location.search)) if (v && (k === 'q' || dim(k))) on[k] = v;
   $('fresh').textContent = `Last checked ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}. Includes all ${d.nhtsa_complaints} R2 complaints filed with NHTSA so far.`;

@@ -4,6 +4,9 @@ A plain website for exploring problems reported on Rivian R2s. Unofficial. No AI
 
 - `site/` is the website: the explorer, the report form, and `data/reports.json`.
 - `scripts/refresh.mjs` is the daily job. It downloads NHTSA's complaint file and rebuilds the data.
+- `scripts/notices.mjs` loads recalls and Rivian's service bulletins. `scripts/feeds.mjs` holds the forum and Reddit feeds, which are off.
+- `site/news.js` is a short list of news coverage, edited by hand.
+- `reddit-app/` is the separate Reddit app.
 - `sheet/` is the script for the private Google Sheet that stores owner reports.
 - `site/rules.js` holds the issue list, the keyword sorting and the duplicate rules. After editing it, copy it to `sheet/Rules.gs`.
 
@@ -35,3 +38,16 @@ New reports have the status **New**. Set it to **Approved** or **Rejected**. Cha
 - **Merge two rows:** copy the `entry` value of one into the other.
 - **`maybe_same_as`** is filled in when a report looks like an existing one. Merge it, or clear the cell if it is a different car.
 - **Before approving,** check `note` for names, phone numbers or plates.
+
+## Turn on the automatic feeds
+
+Both are off, and nothing is requested from either site, until you add these under Settings > Secrets and variables > Actions.
+
+- **Rivian Forums, only after a written yes:** add the variable `FORUM_FEED_URL` with the feed address they agree to. Keep their reply. If they set limits, such as how often to read it, check them against the daily schedule first.
+- **Reddit, only after the app is approved and installed:** add the variable `REDDIT_FEED_URL` and the secret `REDDIT_FEED_TOKEN`.
+
+Posts from the feeds show as **mentions**, apart from the reports, and are in no count or chart. Only the link, date, issue and state are kept. To take a post off for good, add its link on its own line in `site/data/removed.txt`.
+
+## Change the look
+
+`PERSONALITY = false` in `site/config.js` gives the plain look. To remove it for good, delete `site/fun.css`, `site/fun.js`, and the line that loads `fun.js` in both pages.

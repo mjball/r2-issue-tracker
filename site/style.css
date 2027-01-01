@@ -25,9 +25,9 @@ nav a:not(.logo):not(.btn){color:var(--ink);padding-block:10px;font-weight:500}n
 .hero p{margin-top:16px;font-size:17px}.hero .dim{font-size:14px}
 .hero svg{display:block;width:100%;height:auto;overflow:visible}
 .paint{fill:light-dark(#fbfbf9,#a2a39f)}.shade{fill:light-dark(#ecece7,#8f908c)}.lite{fill:light-dark(#fff,#b7b8b3)}.ground{fill:light-dark(#cdcdc6,#111)}
-.roof,.clad{fill:light-dark(#2c2d2e,#333435)}.under,.well{fill:light-dark(#161717,#0b0b0b)}.pane{fill:light-dark(#4b5154,#1a1d1f)}.glint{fill:#fff;opacity:.09}
+.roof,.clad{fill:light-dark(#2c2d2e,#333435)}.under,.well{fill:light-dark(#161717,#0b0b0b)}.windscreen{fill:light-dark(#8f979a,#4a5054)}.sill{fill:light-dark(#8a8b88,#5a5b59)}.amber{fill:#e08a2c}.pane{fill:light-dark(#4b5154,#1a1d1f)}.glint{fill:#fff;opacity:.09}
 .seam{fill:none;stroke:light-dark(#a6a69f,#5f5f5c);stroke-width:1.8}.grip{fill:none;stroke:light-dark(#a6a69f,#5f5f5c);stroke-width:1.8}.mirror{fill:light-dark(#dcdcd6,#8f908c);stroke:light-dark(#2c2d2e,#1a1a1a);stroke-width:2}
-.lamp{fill:#fff;stroke:light-dark(#2c2d2e,#1a1a1a);stroke-width:3;stroke-linejoin:round}.tail{fill:#c9352c}.tyre{fill:light-dark(#1d1e1e,#0c0c0c)}.tread{fill:none;stroke:light-dark(#333,#242424);stroke-width:2}.rim{fill:light-dark(#3a3b3c,#242526)}.spoke{fill:none;stroke:light-dark(#c8c8c2,#8d8e8a);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.hub{fill:light-dark(#c8c8c2,#8d8e8a)}
+.lamp{fill:#fff;stroke:light-dark(#2c2d2e,#1a1a1a);stroke-width:3;stroke-linejoin:round}.tail{fill:#c9352c}.tyre{fill:light-dark(#1d1e1e,#0c0c0c)}.tread{fill:none;stroke:light-dark(#333,#242424);stroke-width:2}.rim{fill:light-dark(#3a3b3c,#242526)}.spoke{fill:none;stroke:light-dark(#c8c8c2,#8d8e8a);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.hub{fill:light-dark(#c8c8c2,#8d8e8a)}
 .mark{cursor:pointer}.tape{fill:var(--tape);opacity:.9}.lead{fill:none;stroke:var(--tape);stroke-width:2}.mark text{font-size:19px;font-weight:600;fill:var(--ink)}.mark:hover text,.mark.on text{fill:var(--tape)}
 
 /* When it showed up: the main switch */

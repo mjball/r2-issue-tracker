@@ -1,30 +1,33 @@
-// Our own simplified side view of an R2, drawn to its published length, height and wheelbase (4.05 units per inch).
-// Not Rivian's artwork, and no logo. The tape marks are the areas of the car; app.js adds the counts.
-var CAR = `<svg viewBox="0 0 810 372" role="img" aria-label="Side view of a Rivian R2 with a mark on each area of the car">
-<defs><clipPath id="above"><path d="M0 0H810V274H0Z"/></clipPath>
-<g id="wheel"><circle class="tyre" r="64"/><circle class="tread" r="60"/><circle class="rim" r="43"/><path id="y" class="spoke" d="M0 -6V-20L-12 -39M0 -20L12 -39"/><use href="#y" transform="rotate(72)"/><use href="#y" transform="rotate(144)"/><use href="#y" transform="rotate(216)"/><use href="#y" transform="rotate(288)"/><circle class="hub" r="8"/></g></defs>
-<ellipse class="ground" cx="400" cy="320" rx="384" ry="8"/>
-<path class="under" d="M70 232H745V276H70Z"/>
-<path class="paint" d="M28 212V160Q28 146 42 141L72 132Q160 121 262 120H742L764 122Q772 134 776 160L780 212V240H60L28 212Z"/>
-<path class="shade" d="M28 192Q400 206 779 192L780 240H60L28 212Z"/>
-<path class="lite" d="M42 141L72 132Q160 121 262 120H430V125H262Q160 126 74 138Z"/>
-<path class="clad" d="M232 238H552V276H232Z"/>
-<path class="clad" d="M22 212Q24 205 40 205H92V262L70 272H52Q24 250 22 212Z"/><path class="clad" d="M694 202H782Q786 226 780 250L736 268H694Z"/>
-<g clip-path="url(#above)"><circle class="clad" cx="158" cy="256" r="87"/><circle class="clad" cx="626" cy="256" r="87"/><circle class="well" cx="158" cy="256" r="74"/><circle class="well" cx="626" cy="256" r="74"/></g>
-<path class="roof" d="M258 121L372 58Q388 49 408 49L694 52Q722 53 732 64L768 121Z"/>
-<path class="paint" d="M566 62H597Q601 62 603 67L619 121H566Z"/>
-<path class="pane" d="M298 116L386 66Q392 62 400 62H448V116ZM458 62H550Q558 62 558 70V108Q558 116 550 116H458ZM609 62H696Q712 62 718 70L742 115H632Q625 115 623 109Z"/>
-<path class="glint" d="M330 116L402 62H420L352 116ZM486 116L516 62H528L500 116Z"/>
-<path class="seam" d="M262 121Q256 180 262 238M454 121V238M574 62L592 121L594 158Q566 170 550 206L540 238M262 121H430"/>
-<path class="mirror" d="M293 117V100Q294 91 304 91H320Q327 92 326 103L324 114H303V118Z"/>
-<rect class="grip" x="394" y="139" width="40" height="9" rx="4.5"/><rect class="grip" x="524" y="139" width="38" height="9" rx="4.5"/>
-<path class="grip" d="M728 168H762L757 186Q755 193 747 193H722Z"/>
-<path class="lamp" d="M30 155Q31 145 42 141L74 133L66 146Q48 148 33 156Z"/><path class="tail" d="M730 134H769L773 147H738Q732 146 730 134Z"/><path class="tail" d="M736 229L782 225V229L736 233Z"/>
-<use href="#wheel" x="158" y="256"/><use href="#wheel" x="626" y="256"/>
-<g class="mark" data-area="Electronics and comfort"><path class="lead" d="M112 84V146"/><path class="tape" d="M92 143l40-5 2 13-40 5z"/><text x="112" y="74" text-anchor="middle">Electronics</text></g>
-<g class="mark" data-area="Interior"><path class="lead" d="M372 32V96"/><path class="tape" d="M352 90l40-5 2 13-40 5z"/><text x="372" y="22" text-anchor="middle">Interior</text></g>
-<g class="mark" data-area="Glass, doors and seals"><path class="lead" d="M660 32V78"/><path class="tape" d="M640 78l40-5 2 13-40 5z"/><text x="660" y="22" text-anchor="middle">Glass and doors</text></g>
-<g class="mark" data-area="Body and paint"><path class="lead" d="M424 196V338"/><path class="tape" d="M402 188l44 5-2 14-44-5z"/><text x="424" y="360" text-anchor="middle">Body and paint</text></g>
-<g class="mark" data-area="Wheels and driving"><path class="lead" d="M158 300V338"/><path class="tape" d="M138 292l40-5 2 14-40 5z"/><text x="158" y="360" text-anchor="middle">Wheels and driving</text></g>
-<g class="mark" data-area="Handover"><path class="lead" d="M750 226V338"/><path class="tape" d="M730 214l42-6 2 14-42 6z"/><text x="806" y="360" text-anchor="end">Handover</text></g>
+// Our own simplified side view of an R2. Key points were measured from a side photo, in that photo's pixels, then drawn by hand
+// as plain shapes. Not Rivian's artwork, and no logo. The tape marks are the areas of the car; app.js adds the counts.
+var CAR = `<svg viewBox="0 0 810 396" role="img" aria-label="Side view of a Rivian R2 with a mark on each area of the car">
+<defs><clipPath id="bodyclip"><path d="M10 156Q15 150 24 147.5Q34 144 45 142.5L100 139Q130 136 150 134L185 133H634L638 138Q642 160 637 182L633 200H597V231H185L165 200L37 207H12Q6 185 8 160Z"/></clipPath>
+<g id="wheel"><circle class="tyre" r="59.5"/><circle class="tread" r="55.5"/><circle class="rim" r="40.5"/><path id="y" class="spoke" d="M0 -6V-17L-13.5 -36.5M0 -17L13.5 -36.5"/><use href="#y" transform="rotate(72)"/><use href="#y" transform="rotate(144)"/><use href="#y" transform="rotate(216)"/><use href="#y" transform="rotate(288)"/><circle class="hub" r="10"/></g></defs>
+<g id="r2" transform="translate(23.3 -19) scale(1.18)">
+<ellipse class="ground" cx="322" cy="306" rx="318" ry="6"/>
+<path class="under" d="M40 200H600V250H484V262H150V250H40Z"/>
+<path class="paint" d="M10 156Q15 150 24 147.5Q34 144 45 142.5L100 139Q130 136 150 134L185 133H634L638 138Q642 160 637 182L633 200H597V231H185L165 200L37 207H12Q6 185 8 160Z"/>
+<g clip-path="url(#bodyclip)"><path class="shade" d="M0 205H642V235H0Z"/><path class="lite" d="M8 160Q20 149 45 142.5L150 134H204L196 139L60 148Z"/></g>
+<path class="paint" d="M466 72H511L531 121H633.5L638 138H460V125Z"/>
+<path class="windscreen" d="M185 133L217 111L252 87.5L282 72Q289 68 297 67.5L296 74L204 135Z"/>
+<path class="roof" d="M203 135L282 76Q290 70 297 67Q312 66 330 66L452 65L562 67.5L594 69.5Q604 70.5 608 75Q613 79 617 86L634 122.5H529Q524 122 522.5 117L509.5 74H469.5V124Q469 130 463 130.5L372 131.5L346 132.5Z"/>
+<path class="pane" d="M210 132L291 78Q294 76.5 298 76.5H354Q357 76.5 356.5 79L345 131ZM378.5 76.5H467V124Q467 128.5 462 128.5L373.5 129.5ZM513 76.5H597Q600 76.5 601 79L615 117Q616 120 613 120H530Q526 120 524.5 116Z"/>
+<path class="glint" d="M262 131L312 76.5H327L280 131ZM395 129L414 76.5H423L404 129ZM540 120L553 76.5H561L548 120Z"/>
+<path class="seam" d="M40 157Q120 152 193 150M199 136Q191 148 191 168Q191 205 199 232M358 131Q354 150 355 232M484.5 74L491 120L496.5 145V168"/>
+<path class="clad" d="M197 231.5H452V250H190L183 231.5Z"/><path class="sill" d="M188 233H450V236H189Z"/>
+<path class="clad" d="M33 262L37 210Q41 194 47 185Q55 173 65 170Q80 165 100 165Q120 165 132 167.5Q143 170 150 177.5Q159 188 165 200L185 235L190 250H172L160 212Q140 178 101 178Q62 178 46 215L40 262Z"/>
+<path class="clad" d="M448 231L462 197Q469 182 477 175Q486 168.5 497 167.5Q510 165 524 165H557Q570 167 577 174Q585 181 589.5 190L597 207V252L588 253L586 212Q566 178 527 178Q488 178 468 212L456 252H440Z"/>
+<path class="well" d="M40 262L46 215Q62 177 101 177Q140 177 160 212L174 256V262ZM456 256L468 212Q488 177 527 177Q566 177 586 212L588 254Z"/>
+<path class="clad" d="M12 207H37L33 262L12 250Q6 244 5 237L4 215Z"/><path class="clad" d="M593 203L637 197L641 200V216L639 230Q636 238 629.5 242L593 253Z"/>
+<path class="mirror" d="M226 117Q229 113 240 113H252Q262 114 263 122L262 132Q262 135 257 135.5L236 136Q226 135 225 128Z"/><path class="roof" d="M263 119L275 120Q279 122 279 131H262Z"/>
+<rect class="grip" x="312" y="152" width="29" height="6.5" rx="3.2"/><rect class="grip" x="446" y="150" width="30" height="6.5" rx="3.2"/>
+<path class="grip" d="M597 191V177Q598 170 605 169.5L626 169Q626 176 622 182Q617 190 608 191Z"/>
+<path class="lamp" d="M9.5 157.5H39.5Q39.5 162 36 165L10 169.5Z"/><path class="tail" d="M606 138H637.5Q640 143 639 149.5H613Q607 148 606 138Z"/><path class="tail" d="M603 225L635 223.5L633 228L603 229.5Z"/><path class="amber" d="M161 207H173V210H162.5Z"/>
+<use href="#wheel" x="101.4" y="247"/><use href="#wheel" x="526.6" y="247"/></g>
+<g class="mark" data-area="Electronics and comfort"><path class="lead" d="M118 92V156"/><path class="tape" d="M98 157l40-5 2 13-40 5z"/><text x="118" y="82" text-anchor="middle">Electronics</text></g>
+<g class="mark" data-area="Interior"><path class="lead" d="M394 32V104"/><path class="tape" d="M374 101l40-5 2 13-40 5z"/><text x="394" y="22" text-anchor="middle">Interior</text></g>
+<g class="mark" data-area="Glass, doors and seals"><path class="lead" d="M690 32V98"/><path class="tape" d="M670 95l40-5 2 13-40 5z"/><text x="690" y="22" text-anchor="middle">Glass and doors</text></g>
+<g class="mark" data-area="Body and paint"><path class="lead" d="M424 200V362"/><path class="tape" d="M402 192l44 5-2 14-44-5z"/><text x="424" y="384" text-anchor="middle">Body and paint</text></g>
+<g class="mark" data-area="Wheels and driving"><path class="lead" d="M143 326V362"/><path class="tape" d="M123 318l40-5 2 14-40 5z"/><text x="143" y="384" text-anchor="middle">Wheels and driving</text></g>
+<g class="mark" data-area="Handover"><path class="lead" d="M752 232V362"/><path class="tape" d="M732 222l42-6 2 14-42 6z"/><text x="806" y="384" text-anchor="end">Handover</text></g>
 </svg>`;

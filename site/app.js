@@ -87,9 +87,9 @@ function cross(list) {
 function map() {
   const d = dim('state'), n = new Map(tally(all.filter(e => matches(e, 'state')), d)), top = Math.max(1, ...n.values());
   $('map').replaceChildren(...TILES.map(([s, x, y]) => {
-    const c = n.get(s) ?? 0, t = el(c ? 'button' : 'span', { className: c ? 'tile on' : 'tile' }, s, ...(c ? [el('b', { textContent: c })] : []));
+    const c = n.get(s) ?? 0, t = el(c ? 'button' : 'span', { className: c ? 'tile on' : 'tile' }, s, ...(c ? [el('b', { textContent: c }), el('span', { className: 'sr', textContent: c === 1 ? ' report' : ' reports' })] : []));
     t.style.gridArea = `${y + 1} / ${x + 1}`;
-    if (c) { t.type = 'button'; t.id = 'm-' + s; t.style.setProperty('--a', `${12 + 33 * c / top}%`); t.setAttribute('aria-pressed', on.state === s); t.setAttribute('aria-label', `${s}: ${c} ${c === 1 ? 'report' : 'reports'}`); t.onclick = () => set('state', on.state === s ? '' : s); }
+    if (c) { t.type = 'button'; t.id = 'm-' + s; t.style.setProperty('--a', `${12 + 33 * c / top}%`); t.setAttribute('aria-pressed', on.state === s); t.onclick = () => set('state', on.state === s ? '' : s); }
     return t;
   }));
 }
@@ -122,7 +122,7 @@ function report(e) {
     e.delivery_center && `from ${e.delivery_center}`, e.vin_range && `VIN ${e.vin_range}`, e.found, e.fixed && `fixed: ${e.fixed.toLowerCase()}`].filter(Boolean).join(' · ');
   const src = el('p', { className: 'small' }, 'Sources: ');
   e.sources.forEach((s, i) => {
-    const words = s.type === 'NHTSA' ? `NHTSA complaint ${s.ref}` : s.type === 'Owner' ? 'Owner report' : `Post on ${s.url ? new URL(s.url).hostname.replace(/^www\./, '') : 'the web'}`;
+    const words = s.type === 'NHTSA' ? `NHTSA complaint ${s.ref}` : s.type === 'Owner' ? 'Owner report' : `Post on ${s.url ? s.url.split('/')[2].replace(/^www\./, '') : 'the web'}`;
     src.append(i ? ', ' : '', /^https:\/\//.test(s.url) ? el('a', { href: s.url, textContent: words, rel: 'noopener nofollow ugc' }) : words);
   });
   const n = el('article', { className: 'report', id: e.id }, el('h3', { textContent: e.issue }), el('p', { className: 'dim small', textContent: facts }));
@@ -165,7 +165,7 @@ $('csv').onclick = () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
 };
 $('link').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(location.href); } catch { ok = false; } $('link').textContent = ok ? 'Copied' : 'Copy the address bar instead'; setTimeout(() => $('link').textContent = 'Copy link to this view', 2000); };
-$('clear').onclick = () => { for (const k in on) delete on[k]; $('f-q').value = ''; limit = PAGE; draw(); };
+$('clear').onclick = () => { for (const k in on) delete on[k]; $('f-q').value = ''; limit = PAGE; draw(); $('count').focus(); };
 $('all-notices').onclick = () => { openNotices = !openNotices; draw(); };
 $('more').onclick = () => { limit += PAGE; draw(); };
 $('across').append(...['state', 'vin', 'happened', 'delivered', 'center', 'found', 'source'].map(k => el('option', { value: k, textContent: dim(k).name })));
@@ -177,6 +177,7 @@ fetch('data/reports.json').then(r => { if (!r.ok) throw 0; return r.json(); }).t
   drawFilters();
   for (const [k, v] of new URLSearchParams(location.search)) if (v && (k === 'q' || dim(k))) on[k] = v;
   $('fresh').textContent = `Last checked ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}. Includes all ${d.nhtsa_complaints} R2 complaints filed with NHTSA so far.`;
+  if (Date.now() - Date.parse(d.checked) > 3 * 864e5) $('fresh').textContent = `The daily update has not worked since ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}, so newer reports are missing.`;
   const up = R2Rules.rising(all, d.checked);
   $('rise').hidden = !up.length;
   $('rising').replaceChildren(...up.map(x => {

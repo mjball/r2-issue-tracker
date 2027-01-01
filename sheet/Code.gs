@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */ // Limits this script's access to this one sheet.
 // The Google Sheet's script: receives reports, checks for duplicates, and hands approved rows to the website.
 // Paste this and Rules.gs into Extensions > Apps Script, run setup() once, then deploy as a web app.
 
@@ -39,7 +40,7 @@ function rows_(sh) {
 
 // A cell that starts with = + - or @ would run as a formula, so it gets a leading space.
 function safe_(v, max) {
-  var s = String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max || 300);
+  var s = String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, max || 300);
   return /^[=+\-@]/.test(s) ? ' ' + s : s;
 }
 
@@ -121,7 +122,7 @@ function addReport_(body) {
     issue_date: DATE.test(q.issue_date) ? q.issue_date : '', reported_date: now,
     found: ['Before handover', 'At delivery', 'After delivery'].indexOf(q.found) < 0 ? '' : q.found,
     fixed: ['Yes', 'No', 'Waiting'].indexOf(q.fixed) < 0 ? '' : q.fixed,
-    note: safe_(q.note, 280), url: post ? safe_(q.url, 400) : '', source_id: url, vin6: vin6, vin_range: vinRange(vin6),
+    note: safe_(scrub(q.note), 280), url: post ? safe_(shownUrl(q.url), 400) : '', source_id: url, vin6: vin6, vin_range: vinRange(vin6),
     nhtsa_id: !post && /^\d{6,9}$/.test(q.nhtsa_id) ? q.nhtsa_id : '', email: post ? '' : safe_(q.email, 120), same_as: q.same_as,
   };
   var m = place_(row, rows);

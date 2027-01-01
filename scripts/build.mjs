@@ -1,6 +1,6 @@
 // Turns stored rows into what the site publishes: one entry per car and issue.
 import '../site/rules.js';
-const { matchReport, vinRange, cleanUrl } = globalThis.R2Rules;
+const { matchReport, vinRange, shownUrl, scrub } = globalThis.R2Rules;
 
 // Without the sheet (before it is set up) the same matching runs here, in memory.
 export function assign(rows) {
@@ -27,8 +27,9 @@ export function toEntries(rows) {
     g.sort((a, b) => (RANK[a.source] ?? 9) - (RANK[b.source] ?? 9));
     const e = { id };
     for (const f of FIELDS) e[f] = g.map(r => r[f]).find(Boolean) ?? '';
+    e.note = scrub(e.note);
     e.vin_range = g.map(r => r.vin_range || vinRange(r.vin6)).find(Boolean) ?? '';
-    e.sources = g.map(r => ({ type: r.source, ref: r.source === 'NHTSA' ? r.source_id : '', url: cleanUrl(r.url) ? r.url : '' }));
+    e.sources = g.map(r => ({ type: r.source, ref: r.source === 'NHTSA' ? r.source_id : '', url: shownUrl(r.url) }));
     e.maybe_same_as = g.map(r => r.maybe_same_as).find(x => x && x !== id) ?? '';
     return e;
   });

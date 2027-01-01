@@ -37,7 +37,11 @@ New reports have the status **New**. Set it to **Approved** or **Rejected**. Cha
 
 - **Merge two rows:** copy the `entry` value of one into the other.
 - **`maybe_same_as`** is filled in when a report looks like an existing one. Merge it, or clear the cell if it is a different car.
-- **Before approving,** check `note` for names, phone numbers or plates.
+- **Before approving,** check `note` for names or plates. Emails, phone numbers and full VINs are taken out automatically, but rules miss things.
+- **Check `why`.** NHTSA numbers are public, so anyone can type one in. If a report joined a complaint but tells a different story, put the report's own `id` in `entry`.
+- **Spam:** the form takes 300 reports a day, then closes until the next day (UTC). Nothing shows on the site unless you approve it.
+
+If the daily job fails, GitHub emails you and the site keeps its last good data. After three days the page says the update has stopped.
 
 ## Turn on the automatic feeds
 

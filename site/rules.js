@@ -46,13 +46,35 @@ function vinRange(vin6) {
 // The same post with tracking junk, www, or a page anchor should count as the same post.
 function cleanUrl(u) {
   var m = /^https:\/\/([^\/?#\s]+)([^?#\s]*)/i.exec(String(u || '').trim());
-  if (!m || /[@<>"'\\]/.test(m[0])) return '';
+  if (!m || /[@<>"'\\]/.test(m[0]) || !/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(m[1])) return '';
   // Reddit links end in words from the title, which vary. The post id, and comment id if any, are what count.
   var r = /^https:\/\/(?:\w+\.)?reddit\.com\/r\/(\w+)\/comments\/(\w+)(?:\/[^\/]*\/(\w+))?/i.exec(m[0]);
   if (r) return ('https://reddit.com/r/' + r[1] + '/comments/' + r[2] + (r[3] ? '/comment/' + r[3] : '')).toLowerCase();
   var host = m[1].toLowerCase().replace(/^(www|old|new|m|np)\./, '');
   var hash = /#(post-\d+)/.exec(u);
-  return 'https://' + host + m[2].replace(/\/+$/, '') + (hash ? '#' + hash[1] : '');
+  return 'https://' + host + m[2].replace(/\/+$/, '') + keptQuery(u) + (hash ? '#' + hash[1] : '');
+}
+
+// Some sites, such as Facebook and YouTube, name the post after the "?". Keep those parts and drop the rest, which can identify the sender.
+function keptQuery(u) {
+  var q = /\?([^#\s]*)/.exec(String(u || ''));
+  var keep = (q ? q[1] : '').split('&').filter(function (p) { return /^(v|id|fbid|story_fbid|multi_permalinks)=[\w.,-]+$/.test(p); }).sort();
+  return keep.length ? '?' + keep.join('&') : '';
+}
+
+// The link the site shows: the address as sent, without the parts that only track people.
+function shownUrl(u) {
+  if (!cleanUrl(u)) return '';
+  var hash = /#(post-\d+)/.exec(u);
+  return String(u).trim().replace(/[?#].*$/, '') + keptQuery(u) + (hash ? '#' + hash[1] : '');
+}
+
+// Takes emails, phone numbers and full VINs out of text that will be public. A person still checks each report.
+function scrub(text) {
+  return String(text || '')
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email removed]')
+    .replace(/\b(?=[A-HJ-NPR-Z0-9]*\d)[A-HJ-NPR-Z0-9]{17}\b/gi, '[VIN removed]')
+    .replace(/(\+?1[\s.-]?)?(\(\d{3}\)\s?|\b\d{3}[\s.-])\d{3}[\s.-]\d{4}\b|\b\d{10}\b/g, '[phone removed]');
 }
 
 function daysApart(a, b) {
@@ -98,8 +120,8 @@ function matchReport(row, rows) {
   }
   for (i = 0; i < live.length; i++) {
     r = live[i];
-    if (row.nhtsa_id && r.source === 'NHTSA' && String(r.source_id) === String(row.nhtsa_id) && r.issue === row.issue) return { kind: 'merge', entry: r.entry, why: 'gave this NHTSA number' };
-    if (row.source === 'NHTSA' && r.nhtsa_id && String(r.nhtsa_id) === String(row.source_id) && r.issue === row.issue) return { kind: 'merge', entry: r.entry, why: 'owner gave this NHTSA number' };
+    if (row.nhtsa_id && r.source === 'NHTSA' && String(r.source_id) === String(row.nhtsa_id) && r.issue === row.issue && r.state === row.state) return { kind: 'merge', entry: r.entry, why: 'gave this NHTSA number' };
+    if (row.source === 'NHTSA' && r.nhtsa_id && String(r.nhtsa_id) === String(row.source_id) && r.issue === row.issue && r.state === row.state) return { kind: 'merge', entry: r.entry, why: 'owner gave this NHTSA number' };
     if (row.vin6 && row.vin6 === r.vin6 && row.issue === r.issue) return { kind: 'merge', entry: r.entry, why: 'same VIN digits and issue' };
   }
   var best = null, top = 0;
@@ -127,5 +149,5 @@ function rising(entries, today) {
 }
 
 if (typeof globalThis !== 'undefined') {
-  globalThis.R2Rules = { ISSUES: ISSUES, sortIssue: sortIssue, vinRange: vinRange, cleanUrl: cleanUrl, likeness: likeness, matchReport: matchReport, rising: rising, FLAG_AT: FLAG_AT };
+  globalThis.R2Rules = { ISSUES: ISSUES, sortIssue: sortIssue, vinRange: vinRange, cleanUrl: cleanUrl, shownUrl: shownUrl, scrub: scrub, likeness: likeness, matchReport: matchReport, rising: rising, FLAG_AT: FLAG_AT };
 }

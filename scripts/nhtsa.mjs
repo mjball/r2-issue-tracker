@@ -22,6 +22,8 @@ export async function pickFile(stem, fallback, now = new Date(), get = fetch) {
     if (r.ok) found.push([Date.parse(r.headers.get('last-modified')) || 0, `${ROOT}${stem}${year}.zip`]);
   }
   found.sort((a, b) => b[0] - a[0]);
+  // A file NHTSA stopped updating still downloads fine, so new complaints would silently go missing. Use the full file then.
+  if (fallback && found.length && now - found[0][0] > 14 * 864e5) return ROOT + fallback;
   if (!found.length && !fallback) throw new Error(`NHTSA has no file named ${stem}…`);
   return found[0]?.[1] ?? ROOT + fallback;
 }

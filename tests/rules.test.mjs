@@ -36,7 +36,9 @@ test('a complaint listed under several components is one row, and other cars are
 test('the newest NHTSA file is used when the name changes with the year', async () => {
   const at = m => async u => ({ ok: u in m, headers: new Headers({ 'last-modified': m[u] ?? '' }) });
   const stem = 'cmpl/COMPLAINTS_RECEIVED_2025-', b = 'https://static.nhtsa.gov/odi/ffdd/' + stem, now = new Date('2027-02-01');
-  assert.equal(await pickFile(stem, 'cmpl/FLAT_CMPL.zip', now, at({ [b + '2026.zip']: 'Thu, 31 Dec 2026 09:00:00 GMT' })), b + '2026.zip');
+  const last = at({ [b + '2026.zip']: 'Thu, 31 Dec 2026 09:00:00 GMT' });
+  assert.equal(await pickFile(stem, 'cmpl/FLAT_CMPL.zip', new Date('2027-01-05'), last), b + '2026.zip');
+  assert.match(await pickFile(stem, 'cmpl/FLAT_CMPL.zip', now, last), /FLAT_CMPL\.zip$/); // a file NHTSA stopped updating is not trusted
   assert.equal(await pickFile(stem, 'cmpl/FLAT_CMPL.zip', now, at({ [b + '2026.zip']: 'Thu, 31 Dec 2026 09:00:00 GMT', [b + '2027.zip']: 'Mon, 01 Feb 2027 09:00:00 GMT' })), b + '2027.zip');
   assert.match(await pickFile(stem, 'cmpl/FLAT_CMPL.zip', now, at({})), /FLAT_CMPL\.zip$/);
 });

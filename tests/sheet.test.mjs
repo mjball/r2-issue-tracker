@@ -58,6 +58,17 @@ test('the same post is not stored twice', () => {
   const s = start(), p = u => s.post({ action: 'report', seconds: 30, row: { source: 'Post', issue: 'Windows', state: 'CO', url: u } });
   p('https://www.reddit.com/r/RivianR2/comments/a/b/?x=1'); assert.equal(p('https://old.reddit.com/r/RivianR2/comments/a/b').kind, 'same'); assert.equal(s.grid.length, 2);
 });
+test('contact details and tracking never reach public text, and odd links cannot break the page', () => {
+  const s = start(); s.post(own({ note: 'Call 303-555-0147 or me@example.com, VIN 7PDSGABA1TN012345 \u202e' }));
+  assert.equal(s.cell(1, 'note'), 'Call [phone removed] or [email removed], VIN [VIN removed]');
+  const p = url => s.post({ action: 'report', seconds: 30, row: { source: 'Post', issue: 'Windows', state: 'CO', url } });
+  for (const bad of ['https://[x/', 'https://1.2.3.999/a', 'https://a@evil.com/', 'javascript:alert(1)', 'http://x.com/a']) assert.equal(p(bad).ok, false, bad);
+  p('https://www.facebook.com/permalink.php?story_fbid=1&id=2&fbclid=me'); assert.equal(s.cell(2, 'url'), 'https://www.facebook.com/permalink.php?story_fbid=1&id=2'.replace('story_fbid=1&id=2', 'id=2&story_fbid=1'));
+  assert.equal(p('https://www.facebook.com/permalink.php?story_fbid=9&id=2').kind, 'new'); assert.equal(s.grid.length, 4);
+});
+test('a borrowed NHTSA number from another state does not join that complaint', () => {
+  const s = start(); s.post({ action: 'import', token: s.token, rows: [n] }); s.post(own({ nhtsa_id: '11784687', state: 'TX' })); assert.notEqual(s.cell(2, 'entry'), 'N11784687');
+});
 test('bad requests are refused', () => {
   const s = start();
   assert.equal(s.post({ action: 'import', token: 'guess', rows: [n] }).ok, false); assert.equal(s.post('not json').ok, false);

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Add a report · R2IT</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
 <header><nav class="small"><a href="index.html">Explore</a><a href="report.html" aria-current="page">Add a report</a></nav>
 <h1>Add a report</h1><p>One report per issue. No account needed. A person checks each report before it appears.</p>
@@ -14,7 +15,7 @@
 <div id="issue-more"><div class="two"><label>When it happened<input id="issue_date" type="date"></label>
 <label>When it was found<select id="found"><option value="">Not sure</option><option>Before handover</option><option>At delivery</option><option>After delivery</option></select></label>
 <label>Fixed?<select id="fixed"><option value="">Not sure</option><option>Yes</option><option>Waiting</option><option>No</option></select></label></div></div>
-<label>What happened, in a sentence or two (public)<textarea id="note" rows="3" maxlength="280"></textarea></label></fieldset>
+<label>What happened, in a sentence or two. This is public, so leave out names, phone numbers and plates.<textarea id="note" rows="3" maxlength="280"></textarea></label></fieldset>
 <fieldset><legend>The delivery</legend><div class="two">
 <label>State<select id="state" required></select></label><label>Delivery center<select id="delivery_center"></select></label>
 <label>Delivery date<input id="delivery_date" type="date"></label></div></fieldset>
@@ -26,5 +27,5 @@
 <fieldset id="like" hidden><legend>Is one of these already yours?</legend><div id="likes"></div></fieldset>
 <label class="trap" aria-hidden="true">Leave this empty<input id="website" tabindex="-1" autocomplete="off"></label>
 <p id="msg" role="alert"></p><button class="main" id="send">Send report</button></form>
-<div id="done" hidden><h2 id="thanks">Thank you</h2><p id="done-text"></p><p><a href="report.html">Add another</a> or <a href="index.html">explore the reports</a>.</p></div></main>
+<div id="done" hidden><h2 id="thanks" tabindex="-1">Thank you</h2><p id="done-text"></p><p><a href="report.html">Add another</a> or <a href="index.html">explore the reports</a>.</p></div></main>
 <script src="config.js"></script><script src="rules.js"></script><script src="centers.js"></script><script src="report.js"></script><script src="fun.js"></script></body></html>

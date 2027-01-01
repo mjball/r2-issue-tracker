@@ -42,6 +42,7 @@ $('form').addEventListener('submit', async ev => {
   ev.preventDefault();
   const r = read(), p = problem(r);
   $('msg').textContent = p ? p[1] : '';
+  for (const f of FIELDS) { $(f).removeAttribute('aria-invalid'); $(f).removeAttribute('aria-describedby'); if (p?.[0] === f) { $(f).setAttribute('aria-invalid', 'true'); $(f).setAttribute('aria-describedby', 'msg'); } }
   if (p) return $(p[0]).focus();
   if (!SHEET_URL) return;
   if (r.source === 'Post') r.vin6 = r.nhtsa_id = r.email = ''; else r.url = '';
@@ -52,7 +53,7 @@ $('form').addEventListener('submit', async ev => {
     const res = await fetch(SHEET_URL, { method: 'POST', body: JSON.stringify({ action: 'report', seconds: Math.round((Date.now() - opened) / 1000), row: r }) });
     const b = await res.json();
     if (!b.ok) throw new Error(b.error);
-    $('form').hidden = true; $('done').hidden = false;
+    $('form').hidden = true; $('done').hidden = false; $('thanks').focus();
     $('done-text').textContent = b.kind === 'same' ? 'That post is already in the tracker, so nothing was added twice.' : 'It will appear after a person has checked it.';
   } catch (e) { $('msg').textContent = e.message && !/fetch|JSON/i.test(e.message) ? e.message : 'It did not send. Your answers are still here, so please try again.'; }
   $('send').disabled = false; $('send').textContent = 'Send report';

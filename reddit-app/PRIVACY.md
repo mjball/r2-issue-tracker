@@ -1,6 +1,6 @@
 # Privacy: R2IT for Reddit
 
-*Draft. Matt should read this before the app is submitted to Reddit, and add a way to contact him.*
+*Draft, for a prototype that Reddit has not reviewed yet.*
 
 | What | Why | How long |
 | --- | --- | --- |
@@ -14,3 +14,5 @@
 - Nothing is shared with the public website until its author agrees. What is then shared is the link, the date and the confirmed facts.
 - Deletions normally take effect in the app at once. An hourly check catches missed ones. The website follows at its next daily update.
 - Nothing is sold, used for advertising, or used to train AI.
+
+Questions or corrections: [open an issue](https://github.com/mjball/r2-issue-tracker/issues). Issues are public, so please leave out private details.

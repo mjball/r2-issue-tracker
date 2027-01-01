@@ -5,7 +5,7 @@
 | What | Why | How long |
 | --- | --- | --- |
 | Link and date of a post, plus the facts its author confirmed | To list the problem | Until the author removes it, or the post is deleted or removed |
-| Facts guessed from a post, such as "Windows, CO" | To show the author what would be published | Until the post is deleted or the author says no, and never longer than 30 days |
+| Facts guessed from a post, such as "Window separation, CO" | To show the author what would be published | Until the post is deleted or the author says no, and never longer than 30 days |
 | The author's Reddit user ID | So nobody is invited twice in a month | 30 days |
 | IDs of posts invited, and of the app's own comment there | To update or delete that comment | Until the post is deleted (the "already asked" mark: 30 days) |
 

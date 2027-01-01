@@ -47,6 +47,9 @@ function vinRange(vin6) {
 function cleanUrl(u) {
   var m = /^https:\/\/([^\/?#\s]+)([^?#\s]*)/i.exec(String(u || '').trim());
   if (!m || /[@<>"'\\]/.test(m[0])) return '';
+  // Reddit links end in words from the title, which vary. The post id, and comment id if any, are what count.
+  var r = /^https:\/\/(?:\w+\.)?reddit\.com\/r\/(\w+)\/comments\/(\w+)(?:\/[^\/]*\/(\w+))?/i.exec(m[0]);
+  if (r) return ('https://reddit.com/r/' + r[1] + '/comments/' + r[2] + (r[3] ? '/comment/' + r[3] : '')).toLowerCase();
   var host = m[1].toLowerCase().replace(/^(www|old|new|m|np)\./, '');
   var hash = /#(post-\d+)/.exec(u);
   return 'https://' + host + m[2].replace(/\/+$/, '') + (hash ? '#' + hash[1] : '');

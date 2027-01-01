@@ -1,5 +1,5 @@
 {
- "checked": "2027-01-01T05:55:27.679Z",
+ "checked": "2027-01-01T06:05:13.341Z",
  "nhtsa_complaints": 15,
  "entries": [
   {
@@ -332,5 +332,140 @@
    ],
    "maybe_same_as": ""
   }
- ]
+ ],
+ "notices": [
+  {
+   "id": "26V761000",
+   "kind": "Recall",
+   "rivian_id": "FSAM-1900",
+   "date": "2026-11-19",
+   "issue": "Other",
+   "text": "The tire placard and/or certification label may not correctly list the wheel, tire, and spare tire configuration of the vehicle. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 110, \"Tire Selection and Rims.\" Rivian will replace the tire placard and/or certification labels, free of charge.",
+   "vehicles": 1619,
+   "other_models": true,
+   "url": "https://www.nhtsa.gov/recalls?nhtsaId=26V761000"
+  },
+  {
+   "id": "RCA-30-26-003-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1896",
+   "date": "2026-11-12",
+   "issue": "Battery & charging",
+   "text": "Some R2s may have been manufactured with partially seated harnesses internal to the energy management control module. Affected vehicles may be unable to AC charge and/or use the AC power outlet. Rivian will replace the energy management control module.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "RCA-18-26-002-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1879",
+   "date": "2026-11-03",
+   "issue": "Steering & suspension",
+   "text": "Some R2s may have been manufactured with improperly torqued fasteners that secure the top mount of the front strut. Occupants may notice a clunking sound coming from the front of the vehicle as a result. Rivian will tighten the affected fasteners to the appropriate torque.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "RCA-18-26-003-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1882",
+   "date": "2026-10-21",
+   "issue": "Steering & suspension",
+   "text": "Some R2s may have been manufactured with improperly torqued fasteners that secure the rear damper upper fasteners to the body. Improperly torqued fasteners may cause clunking or rattling noises during vehicle operation. Rivian will tighten the affected fasteners to the appropriate torque.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "RCA-82-26-001-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1859",
+   "date": "2026-10-02",
+   "issue": "Lights, wipers & visibility",
+   "text": "Some R2s have mismatched repeater lamps, causing a perceived quality issue. Rivian will inspect the lamps and replace the fender flares, if necessary.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "26V625000",
+   "kind": "Recall",
+   "rivian_id": "FSAM-1888",
+   "date": "2026-09-29",
+   "issue": "Battery & charging",
+   "text": "A high voltage battery fastener may have been improperly tightened, causing a loss of drive power. Rivian will inspect and repair the connection or replace damaged components as necessary, free of charge.",
+   "vehicles": 14,
+   "other_models": false,
+   "url": "https://www.nhtsa.gov/recalls?nhtsaId=26V625000"
+  },
+  {
+   "id": "RCA-78-26-007-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1839",
+   "date": "2026-09-23",
+   "issue": "Electrical & shutdowns",
+   "text": "Some R2s may have been built with a south/rear multifunction module that was incorrectly assembled by the supplier. This condition may result in a reduction of electrical isolation and a corresponding malfunction indicator on the driver display informing the driver that the vehicle requires service. In rare instances, the driver will receive a notification to pull over safely and the vehicle will enter a reduced performance safe-state mode. Rivian will inspect the south/rear multifunction module and replace the south/rear multifunction module or the HV battery energy management control module.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "26V597000",
+   "kind": "Recall",
+   "rivian_id": "FSAM-1866",
+   "date": "2026-09-16",
+   "issue": "Driver assistance & cameras",
+   "text": "The rearview camera image may be obstructed by a notification when in reverse. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 111, \"Rear Visibility.\" Rivian has released an over-the-air (OTA) software update, free of charge.",
+   "vehicles": 98828,
+   "other_models": true,
+   "url": "https://www.nhtsa.gov/recalls?nhtsaId=26V597000"
+  },
+  {
+   "id": "RCA-64-26-001-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1850",
+   "date": "2026-09-16",
+   "issue": "Paint & body",
+   "text": "Some R2s have underhood hinge closeout panel(s) that may have inadequate adhesion to the A-pillars, causing a perceived quality issue. Rivian will replace the adhesive tape on the underhood hinge closeout panels.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "RCA-78-26-005-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1828",
+   "date": "2026-09-10",
+   "issue": "Unintended acceleration",
+   "text": "Some R2s may have an accelerator pedal that could become loose on its mounts over time, leading to noticeable free play when operating the pedal. Pedal functionality is not affected. Rivian will replace the accelerator pedal.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "RCA-34-26-001-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1843",
+   "date": "2026-09-10",
+   "issue": "Battery & charging",
+   "text": "Some R2s have a flexible charge port busbar that may not have been seated properly after the vehicle was repaired. This condition could prevent the vehicle from being DC fast charged. Rivian will inspect the flexible charge port busbar connection at the HV battery charge port connector and re-seat or replace the components.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "RCA-78-26-006-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1822",
+   "date": "2026-08-28",
+   "issue": "Electrical & shutdowns",
+   "text": "Some R2s have wheelwell harnesses that could be prone to stretching and/or chafing over time. This may cause a wheel speed sensor malfunction and/or indicator light to illuminate on the driver display alerting the driver to have service performed on their vehicle. Rivian will reinforce or replace the harnesses.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "RSB-52-26-001-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1836",
+   "date": "2026-08-28",
+   "issue": "AC & heating",
+   "text": "Some R2s have roof glass that does not provide optimal protection from high solar loads on sunny days. Upon customer complaint of high interior temperatures from sun exposure through the roof glass, Rivian will replace the roof glass with a version that reduces solar load.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  },
+  {
+   "id": "RCA-38-26-001-1",
+   "kind": "Service bulletin",
+   "rivian_id": "FSAM-1825",
+   "date": "2026-08-07",
+   "issue": "Noises & rattles",
+   "text": "Some R2s may be prone to noise in the front drive unit when accelerating or decelerating while turning. Driveability and performance are not affected. Rivian will add a friction modifier to the drive unit oil to prevent the noise.",
+   "url": "https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2"
+  }
+ ],
+ "mentions": []
 }

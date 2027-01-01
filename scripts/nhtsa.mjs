@@ -9,21 +9,34 @@ import { pipeline } from 'node:stream/promises';
 import '../site/rules.js';
 const { sortIssue } = globalThis.R2Rules;
 
-const BASE = 'https://static.nhtsa.gov/odi/ffdd/cmpl/';
+const ROOT = 'https://static.nhtsa.gov/odi/ffdd/';
 const LINK = 'https://www.nhtsa.gov/vehicle/2027/RIVIAN/R2';
 const iso = s => /^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}` : '';
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
-// NHTSA puts the year in the file name, so the name changes over time. Use the most recently updated match.
-export async function pickFile(now = new Date(), get = fetch) {
-  const names = [0, 1].map(back => `COMPLAINTS_RECEIVED_2025-${now.getUTCFullYear() - back}.zip`);
+// NHTSA puts the year in some file names, so the names change over time. Use the most recently updated match.
+export async function pickFile(stem, fallback, now = new Date(), get = fetch) {
   const found = [];
-  for (const n of names) {
-    const r = await get(BASE + n, { method: 'HEAD' });
-    if (r.ok) found.push([Date.parse(r.headers.get('last-modified')) || 0, n]);
+  for (const year of [now.getUTCFullYear(), now.getUTCFullYear() - 1]) {
+    const r = await get(`${ROOT}${stem}${year}.zip`, { method: 'HEAD' });
+    if (r.ok) found.push([Date.parse(r.headers.get('last-modified')) || 0, `${ROOT}${stem}${year}.zip`]);
   }
   found.sort((a, b) => b[0] - a[0]);
-  return BASE + (found[0]?.[1] ?? 'FLAT_CMPL.zip'); // the full file is larger but always there
+  if (!found.length && !fallback) throw new Error(`NHTSA has no file named ${stem}…`);
+  return found[0]?.[1] ?? ROOT + fallback;
+}
+
+// Downloads a zip and hands its lines to `use`.
+export async function readZip(url, use) {
+  const dir = mkdtempSync(join(tmpdir(), 'nhtsa-'));
+  try {
+    const zip = join(dir, 'f.zip'), res = await fetch(url, { signal: AbortSignal.timeout(300_000) });
+    if (!res.ok) throw new Error(`NHTSA answered ${res.status} for ${url}`);
+    await pipeline(Readable.fromWeb(res.body), createWriteStream(zip));
+    execFileSync('unzip', ['-tqq', zip]);
+    const un = spawn('unzip', ['-p', zip], { stdio: ['ignore', 'pipe', 'inherit'] });
+    return await use(createInterface({ input: un.stdout.setEncoding('utf8'), crlfDelay: Infinity }));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
 // "delivered September 5, 2026" -> 2026-09-05. Only full dates, so nothing is guessed.
@@ -58,15 +71,6 @@ export async function parse(lines) {
 }
 
 export async function fetchComplaints() {
-  const dir = mkdtempSync(join(tmpdir(), 'nhtsa-'));
-  try {
-    const url = await pickFile(), zip = join(dir, 'c.zip');
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`NHTSA answered ${res.status} for ${url}`);
-    await pipeline(Readable.fromWeb(res.body), createWriteStream(zip));
-    execFileSync('unzip', ['-tqq', zip]);
-    const un = spawn('unzip', ['-p', zip], { stdio: ['ignore', 'pipe', 'inherit'] });
-    const rows = await parse(createInterface({ input: un.stdout.setEncoding('utf8'), crlfDelay: Infinity }));
-    return { rows, url };
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const url = await pickFile('cmpl/COMPLAINTS_RECEIVED_2025-', 'cmpl/FLAT_CMPL.zip'); // the fallback is larger but always there
+  return { rows: await readZip(url, parse), url };
 }

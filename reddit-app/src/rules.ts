@@ -1,0 +1,106 @@
+// Fixed rules that read a post. No AI, no network. A wrong guess costs little:
+// nothing is stored until the author confirms or corrects it.
+import tracker from './tracker.json';
+
+export const NAME: string = tracker.name;
+export const ISSUES: string[] = tracker.issues;
+export const STATES: string[] = [...tracker.states, 'Outside the US'];
+const BY_STATE: Record<string, string[]> = tracker.centers;
+export const CENTERS: string[] = Object.entries(BY_STATE).flatMap(([s, list]) => list.map(c => `${c}, ${s}`));
+
+export type Guess = { issue: string; state: string; center: string };
+export type Verdict = { invite: true; guess: Guess } | { invite: false; why: string };
+
+const STATE_NAMES: Record<string, string> = {
+  alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA', colorado: 'CO', connecticut: 'CT', delaware: 'DE',
+  'district of columbia': 'DC', florida: 'FL', georgia: 'GA', hawaii: 'HI', idaho: 'ID', illinois: 'IL', indiana: 'IN', iowa: 'IA',
+  kansas: 'KS', kentucky: 'KY', louisiana: 'LA', maine: 'ME', maryland: 'MD', massachusetts: 'MA', michigan: 'MI', minnesota: 'MN',
+  mississippi: 'MS', missouri: 'MO', montana: 'MT', nebraska: 'NE', nevada: 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ',
+  'new mexico': 'NM', 'new york': 'NY', 'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH', oklahoma: 'OK', oregon: 'OR',
+  pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC', 'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT',
+  vermont: 'VT', virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY',
+};
+
+// Something going wrong, in the words owners use.
+const WRONG = String.raw`(?:problem|issue|defect|broke|broken|fail|fault|stuck|detach|fell|fall(?:s|ing|en)? |off (?:its|the) track|came (?:off|loose)|loose|malfunction|swerv|violent|(?:wo|does|do|did|is|are|would|could)(?:n['’]?t| ?not)|not (?:work|clos|open|charg|latch|lock|align|seal|detect)|stopped|quit|leak|crack|misalign|uneven|scratch|chip|dent|peel|dead|died|error|warning|grind|squeal|glitch|freez|froze|black|blank|refus|replac|repair|warp|torn|rip)`;
+const near = (part: string) => new RegExp(String.raw`\b(?:${part})\b[^.!?\n]{0,60}?\b${WRONG}|\b${WRONG}\w*[^.!?\n]{0,40}?\b(?:${part})\b`, 'gi');
+
+// A part needs a WRONG word beside it. The few `direct` rules are problems by themselves. Earlier rows win ties.
+const SIGNS: [issue: string, sign: RegExp][] = [
+  ['Unintended acceleration', /\b(?:unintend|uncontrol|uncommand|sudden)\w*\s+(?:\w+\s+)?accelerat\w*|\baccelerat\w*\s+(?:unintention|uncontrol|on its own|by itself)\w*/gi],
+  ['Electrical & shutdowns', /\bshut(?:s|ting)? ?down\b|\bwent dark\b|\bstuck in park\b|\b(?:lost|loss of) (?:all )?power\b|\bbricked\b|\bwon['’]?t (?:start|turn on|power on|wake)\b|\btowed\b|\b(?:random|unexpected|constant)(?:ly)? reboot\w*|\bkeeps? rebooting\b/gi],
+  ['Windows', near('windows?')],
+  ['Charge port door', near('charge[- ]?(?:port )?(?:door|flap|cover)|charging (?:door|flap)')],
+  ['Airbags & seatbelts', near('air ?bags?|seat ?belts?|occupant classification')],
+  ['Brakes', near('brak(?:e|es|ing)|breaks? (?:system|pedal)')],
+  ['Driver assistance & cameras', near('cameras?|lane (?:keep\\w*|assist|change)|autonomy|driver assist\\w*|cruise(?: control)?|collision|parking sensors?|hands[- ]free')],
+  ['Driver assistance & cameras', /\bphantom brak\w*|\b(?:it|car|truck|vehicle) (?:\w+ )?(?:braked|swerved)\b/gi],
+  ['Steering & suspension', near('steering|suspension|alignment|shocks?|struts?')],
+  ['AC & heating', near('a/?c|air con\\w*|heat(?:er|ing)|hvac|climate(?: control)?|defrost\\w*')],
+  ['Lights, wipers & visibility', near('headlights?|tail ?lights?|light ?bar|wipers?|windshield|mirrors?')],
+  ['Lights, wipers & visibility', /\bglare\b|\breflect\w*[^.!?\n]{0,40}\b(?:sun|light|eyes?)/gi],
+  ['Battery & charging', near('charg(?:e|es|er|ing)|12 ?v(?:olt)?|battery|batteries')],
+  ['Doors & locks', near('doors?|latch(?:es)?|locks?|handles?|frunk|lift ?gate|tail ?gate|key ?(?:card|fob)|phone key')],
+  ['Software, screens & audio', near('screens?|display|infotainment|software|ota|update|bluetooth|speakers?|audio|sound system')],
+  ['Paint & body', near('paint|panels?|panel gaps?|bumper|hood|fenders?|clear ?coat')],
+  ['Interior & trim', near('trim|seats?|upholstery|dash(?:board)?|console|headliner|carpet|cup ?holders?')],
+  ['Noises & rattles', /\b(?:rattl|squeak|creak|clunk|buzz|whin)\w*|\bwind noise\b/gi],
+];
+
+const OWNER = /\b(?:my|our)\b|\b(?:i|we)(?:['’]ve)? (?:just |recently |finally )?(?:have|own|bought|purchased|got|was driving|were driving|experienced)\b|\bmine\b|\b(?:took|taken|taking) delivery\b|\bpicked (?:it|her|him|ours?|up)\b|\bat (?:delivery|pick ?up)\b|\b(?:since|after) (?:delivery|pick ?up)\b/i;
+const NOT_YET = /\bwaiting (?:for|on) (?:my |our |the )?(?:delivery|r2)\b|\b(?:thinking (?:about|of)|considering|worth) (?:buying|ordering|getting|cancel\w*|it)\b|\bshould i (?:buy|order|cancel|wait|get)\b|\b(?:haven['’]?t|have not|not yet) (?:taken|received|got(?:ten)?|picked)\b|\bbefore (?:i|we) (?:take|get|pick)\b/i;
+const FINE = /\b(?:no|zero|without(?: any)?|never had(?: any| an?)?|(?:haven['’]?t|have not) had(?: any| an?)?|not a single)\s+(?:[\w-]+\s+){0,3}?(?:issues?|problems?|rattl\w*|squeaks?|defects?|complaints?|noises?|leaks?|scratch(?:es)?)\b/gi;
+
+export function guessIssue(title: string, body: string): string {
+  const points: Record<string, number> = {};
+  for (const [issue, sign] of SIGNS) points[issue] = (points[issue] ?? 0) + (title.match(sign)?.length ?? 0) * 3 + (body.match(sign)?.length ?? 0);
+  let best = '';
+  for (const issue in points) if (points[issue]! > (points[best] ?? 0)) best = issue;
+  return best;
+}
+
+export function stateFrom(word: string): string {
+  const w = word.trim().toLowerCase();
+  return STATE_NAMES[w] ?? (tracker.states.includes(w.toUpperCase()) ? w.toUpperCase() : '');
+}
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Empty when nothing is said, or when two different places are named.
+export function guessPlace(text: string): { state: string; center: string } {
+  const states = new Set<string>();
+  // "Kansas City" is usually Missouri, and "Washington DC" is not the state.
+  let t = text.replace(/\bkansas city\b/gi, ' ').replace(/\bwashington,?\s+d\.?c\b\.?/gi, 'District of Columbia');
+  const names = Object.keys(STATE_NAMES).sort((a, b) => b.length - a.length);
+  for (const m of t.matchAll(new RegExp(String.raw`\b(?:${names.join('|')})\b`, 'gi'))) states.add(STATE_NAMES[m[0].toLowerCase()]!);
+  // Two letters count only after a place name or in brackets, because IN, OR, ME and OK are words.
+  for (const m of t.matchAll(/(?:[A-Z][a-z]+, ?|\()([A-Z]{2})\b/g)) if (tracker.states.includes(m[1]!)) states.add(m[1]!);
+  const named = CENTERS.filter(c => {
+    const city = esc(c.slice(0, -4));
+    return new RegExp(String.raw`\b${city}\b,?(?: [A-Z]{2})?\s+(?:rivian |service |delivery |sales ){0,2}(?:center|sc|space|hub)\b|\b(?:delivered|delivery|picked (?:it |her |him )?up|pick ?up)\s+(?:was\s+)?(?:in|at|from)\s+(?:the\s+)?${city}\b`, 'i').test(t);
+  }).filter(c => !states.size || states.has(c.slice(-2)));
+  const center = named.length === 1 ? named[0]! : '';
+  if (!states.size && center) states.add(center.slice(-2));
+  return { state: states.size === 1 ? [...states][0]! : '', center };
+}
+
+export function readPost(title: string, body: string, needR2: boolean): Verdict {
+  const all = `${title}\n${body}`.replace(/https?:\/\/\S+/g, ' ');
+  if (needR2 && !/\bR2s?\b/i.test(all)) return { invite: false, why: 'it does not mention the R2' };
+  if (NOT_YET.test(all)) return { invite: false, why: 'the author seems to be waiting for a car or deciding' };
+  if (!OWNER.test(all)) return { invite: false, why: 'it does not sound like the author’s own car' };
+  const issue = guessIssue(title.replace(FINE, ' '), body.replace(/https?:\/\/\S+/g, ' ').replace(FINE, ' '));
+  if (!issue) return { invite: false, why: 'no problem from the issue list was found' };
+  return { invite: true, guess: { issue, ...guessPlace(all) } };
+}
+
+// Only a plain answer counts. "Yes, but what is this?" is a question, not consent.
+export function readReply(text: string): { answer: 'yes'; state: string } | { answer: 'no' | 'remove'; state?: undefined } | null {
+  const t = text.replace(/[*_~`>"“”.!]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (/^(?:no|nope|no thanks|no thank you)$/.test(t)) return { answer: 'no' };
+  if (/^(?:please )?(?:remove|delete)(?: (?:it|this|me|my post))?(?: please)?$/.test(t)) return { answer: 'remove' };
+  const m = /^(?:yes|yep|yeah|sure|ok|okay|add it)(?: please)?(?:[, ]+(.+))?$/.exec(t);
+  if (!m) return null;
+  const state = m[1] ? stateFrom(m[1]) : '';
+  return m[1] && !state ? null : { answer: 'yes', state };
+}

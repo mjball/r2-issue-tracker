@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "r2it",
+  "server": { "dir": "dist/server", "entry": "index.cjs" },
+  "triggers": {
+    "onPostCreate": "/internal/on/post-create",
+    "onPostDelete": "/internal/on/post-delete",
+    "onCommentCreate": "/internal/on/comment-create"
+  },
+  "scheduler": { "tasks": { "recheck": { "endpoint": "/internal/recheck", "cron": "17 * * * *" } } },
+  "menu": {
+    "items": [
+      {
+        "label": "Add my post to R2IT",
+        "description": "For the post's author: add, change or remove it.",
+        "location": "post",
+        "forUserType": "user",
+        "endpoint": "/internal/menu/mine"
+      },
+      {
+        "label": "R2IT: test this post",
+        "description": "Shows whether the app would invite the author. Sends nothing.",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/test"
+      },
+      {
+        "label": "R2IT: see what is stored",
+        "description": "Lists every post that authors have added.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/stored"
+      }
+    ]
+  },
+  "forms": { "report": "/internal/form/report", "stored": "/internal/form/stored" },
+  "settings": {
+    "subreddit": {
+      "invite": {
+        "type": "boolean",
+        "label": "Invite authors automatically",
+        "helpText": "When a new post looks like a delivery problem, reply once to ask its author. While this is off, authors can still add a post from its menu.",
+        "defaultValue": false
+      },
+      "needR2": {
+        "type": "boolean",
+        "label": "Only posts that mention the R2",
+        "helpText": "Leave on where other cars are discussed. Turn off where every post is about the R2.",
+        "defaultValue": true
+      }
+    }
+  },
+  "permissions": { "redis": true, "reddit": { "enable": true } },
+  "scripts": { "build": "vite build", "dev": "vite build --watch" }
+}

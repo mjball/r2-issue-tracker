@@ -1,0 +1,30 @@
+{
+  "private": true,
+  "name": "r2it-reddit-app",
+  "version": "0.0.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "types": "tsc --noEmit",
+    "unit": "vitest run",
+    "build": "vite build",
+    "test": "npm run types && npm run unit && npm run build",
+    "login": "devvit login",
+    "dev": "devvit playtest"
+  },
+  "dependencies": {
+    "@devvit/start": "0.15.9",
+    "@devvit/web": "0.15.9",
+    "@hono/node-server": "2.2.0",
+    "devvit": "0.15.9",
+    "hono": "5.0.7"
+  },
+  "devDependencies": {
+    "@devvit/test": "0.15.9",
+    "@types/node": "24.19.5",
+    "typescript": "5.8.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

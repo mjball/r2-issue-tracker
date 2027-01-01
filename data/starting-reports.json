@@ -235,7 +235,8 @@
   "found": "Before handover",
   "fixed": "Yes",
   "vin_range": "",
-  "note": "December 11 pickup canceled for a quality check. The window was repaired and the car was ready about a week later."
+  "note": "December 11 pickup canceled for a quality check. The window was repaired and the car was ready about a week later.",
+  "car": "van-nuys"
  },
  {
   "id": "window-held-orlando",
@@ -337,7 +338,8 @@
   "found": "At delivery",
   "fixed": "Waiting",
   "vin_range": "",
-  "note": "Hood and fender did not line up evenly on the driver side."
+  "note": "Hood and fender did not line up evenly on the driver side.",
+  "car": "july-pickup"
  },
  {
   "id": "july-pickup-scratches",
@@ -354,7 +356,8 @@
   "found": "At delivery",
   "fixed": "Waiting",
   "vin_range": "",
-  "note": "Three visible exterior scratches and a large scratch near the rear bumper. Staff photographed them and said they would be covered."
+  "note": "Three visible exterior scratches and a large scratch near the rear bumper. Staff photographed them and said they would be covered.",
+  "car": "july-pickup"
  },
  {
   "id": "july-pickup-gloveboxes",
@@ -371,7 +374,8 @@
   "found": "First week",
   "fixed": "",
   "vin_range": "",
-  "note": "Center glovebox stuck shut and passenger glovebox would not close, noticed the night of pickup."
+  "note": "Center glovebox stuck shut and passenger glovebox would not close, noticed the night of pickup.",
+  "car": "july-pickup"
  },
  {
   "id": "july-pickup-clicking",
@@ -388,7 +392,8 @@
   "found": "At delivery",
   "fixed": "",
   "vin_range": "",
-  "note": "Clicking sound from the driver's side while driving."
+  "note": "Clicking sound from the driver's side while driving.",
+  "car": "july-pickup"
  },
  {
   "id": "front-bumper-wrong-color",
@@ -456,7 +461,8 @@
   "found": "After delivery",
   "fixed": "Waiting",
   "vin_range": "",
-  "note": "Scratch found on the glass after a window repair. Service booked for January 13."
+  "note": "Scratch found on the glass after a window repair. Service booked for January 13.",
+  "car": "van-nuys"
  },
  {
   "id": "door-handle-scratch",
@@ -473,7 +479,8 @@
   "found": "At delivery",
   "fixed": "",
   "vin_range": "",
-  "note": "Scratch on a door handle, present at delivery."
+  "note": "Scratch on a door handle, present at delivery.",
+  "car": "windshield-leak-car"
  },
  {
   "id": "windshield-leak",
@@ -490,7 +497,8 @@
   "found": "Later",
   "fixed": "No",
   "vin_range": "",
-  "note": "Rain entered the cabin twice after a windshield replacement because the sealant had not cured properly."
+  "note": "Rain entered the cabin twice after a windshield replacement because the sealant had not cured properly.",
+  "car": "windshield-leak-car"
  },
  {
   "id": "normal-pickup-cameras",
@@ -507,7 +515,8 @@
   "found": "First week",
   "fixed": "",
   "vin_range": "1,000s",
-  "note": "Blind spot cameras stuttered and cut out on the drive home from factory pickup. Restarting did not help."
+  "note": "Blind spot cameras stuttered and cut out on the drive home from factory pickup. Restarting did not help.",
+  "car": "normal-pickup"
  },
  {
   "id": "normal-pickup-audio",
@@ -524,7 +533,8 @@
   "found": "First week",
   "fixed": "",
   "vin_range": "1,000s",
-  "note": "Trunk subwoofer blown and microphone distorted on calls, noticed on the drive home from factory pickup."
+  "note": "Trunk subwoofer blown and microphone distorted on calls, noticed on the drive home from factory pickup.",
+  "car": "normal-pickup"
  },
  {
   "id": "battery-module-held",
@@ -626,7 +636,8 @@
   "found": "Later",
   "fixed": "Waiting",
   "vin_range": "",
-  "note": "AC blew warm air. The compressor was replaced, problems continued, and Rivian agreed to replace the car."
+  "note": "AC blew warm air. The compressor was replaced, problems continued, and Rivian agreed to replace the car.",
+  "car": "florida-plant-pickup"
  },
  {
   "id": "heat-compressor-nashville",
@@ -847,7 +858,8 @@
   "found": "After delivery",
   "fixed": "No",
   "vin_range": "",
-  "note": "Driver's door rattle that service could not fix, and a creak from the passenger wheel well when it rains."
+  "note": "Driver's door rattle that service could not fix, and a creak from the passenger wheel well when it rains.",
+  "car": "florida-plant-pickup"
  },
  {
   "id": "ac-and-heat-chiller",
@@ -1068,7 +1080,8 @@
   "found": "First week",
   "fixed": "",
   "vin_range": "1,000s",
-  "note": "Glovebox would not close and lock, on the same car as the blind spot camera and subwoofer faults."
+  "note": "Glovebox would not close and lock, on the same car as the blind spot camera and subwoofer faults.",
+  "car": "normal-pickup"
  },
  {
   "id": "held-rocklin-part",
@@ -1103,5 +1116,201 @@
   "fixed": "",
   "vin_range": "",
   "note": "December 18 pickup canceled because the car failed inspection. No reason was given."
+ },
+ {
+  "id": "atlanta-interior-scratches",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/",
+  "issue": "Interior & trim",
+  "part": "Dashboard & screens",
+  "state": "GA",
+  "city": "",
+  "delivery_center": "Atlanta, GA",
+  "delivery_date": "",
+  "issue_date": "",
+  "reported_date": "2026-12-31",
+  "found": "First week",
+  "fixed": "Waiting",
+  "vin_range": "",
+  "note": "Scratched wireless charging pad, rough finish on the control stalks, and scratches on the steering wheel and rear view mirror. One of several problems on the same car.",
+  "car": "atlanta-twelve-defects"
+ },
+ {
+  "id": "atlanta-door-light-strip",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/",
+  "issue": "Lights, wipers & visibility",
+  "part": "",
+  "state": "GA",
+  "city": "",
+  "delivery_center": "Atlanta, GA",
+  "delivery_date": "",
+  "issue_date": "",
+  "reported_date": "2026-12-31",
+  "found": "First week",
+  "fixed": "Waiting",
+  "vin_range": "",
+  "note": "Light strip in a door panel has dead spots that show even in daylight. One of several problems on the same car.",
+  "car": "atlanta-twelve-defects"
+ },
+ {
+  "id": "atlanta-windshield-pitting",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/",
+  "issue": "Glass & windshield",
+  "part": "Windshield",
+  "state": "GA",
+  "city": "",
+  "delivery_center": "Atlanta, GA",
+  "delivery_date": "",
+  "issue_date": "",
+  "reported_date": "2026-12-31",
+  "found": "First week",
+  "fixed": "Waiting",
+  "vin_range": "",
+  "note": "Windshield has a rough patch that can be felt by hand, either a scratch or a coating. One of several problems on the same car.",
+  "car": "atlanta-twelve-defects"
+ },
+ {
+  "id": "atlanta-window-trim-and-lightbar",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/",
+  "issue": "Exterior trim & badges",
+  "part": "Mirrors & side trim",
+  "state": "GA",
+  "city": "",
+  "delivery_center": "Atlanta, GA",
+  "delivery_date": "",
+  "issue_date": "",
+  "reported_date": "2026-12-31",
+  "found": "First week",
+  "fixed": "Waiting",
+  "vin_range": "",
+  "note": "Damaged or faulty window trim on a passenger door, and chips on the inner edge of the light bar. One of several problems on the same car.",
+  "car": "atlanta-twelve-defects"
+ },
+ {
+  "id": "atlanta-hood-spray",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/beautiful_car_questionable_quality_on_delivery/",
+  "issue": "Dirty or not prepped",
+  "part": "Hood",
+  "state": "GA",
+  "city": "",
+  "delivery_center": "Atlanta, GA",
+  "delivery_date": "",
+  "issue_date": "",
+  "reported_date": "2026-12-31",
+  "found": "First week",
+  "fixed": "Waiting",
+  "vin_range": "",
+  "note": "Unidentified spray on the underside of the hood. One of several problems on the same car.",
+  "car": "atlanta-twelve-defects"
+ },
+ {
+  "id": "ssf-refused-paint",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyae00/going_back_into_the_queue/",
+  "issue": "Paint defects",
+  "part": "Roof",
+  "state": "CA",
+  "city": "",
+  "delivery_center": "South San Francisco, CA",
+  "delivery_date": "",
+  "issue_date": "2026-12-30",
+  "reported_date": "2026-12-31",
+  "found": "At delivery",
+  "fixed": "",
+  "vin_range": "",
+  "note": "Burn mark in the paint on the top trim, possibly from a transport strap. The buyer turned the car down.",
+  "car": "ssf-refused"
+ },
+ {
+  "id": "ssf-refused-panels",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyae00/going_back_into_the_queue/",
+  "issue": "Panel gaps & alignment",
+  "part": "",
+  "state": "CA",
+  "city": "",
+  "delivery_center": "South San Francisco, CA",
+  "delivery_date": "",
+  "issue_date": "2026-12-30",
+  "reported_date": "2026-12-31",
+  "found": "At delivery",
+  "fixed": "",
+  "vin_range": "",
+  "note": "Panels did not line up on the left side where three of them meet. The buyer turned the car down.",
+  "car": "ssf-refused"
+ },
+ {
+  "id": "ssf-refused-seat-seam",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyae00/going_back_into_the_queue/",
+  "issue": "Seats",
+  "part": "Seats",
+  "state": "CA",
+  "city": "",
+  "delivery_center": "South San Francisco, CA",
+  "delivery_date": "",
+  "issue_date": "2026-12-30",
+  "reported_date": "2026-12-31",
+  "found": "At delivery",
+  "fixed": "",
+  "vin_range": "",
+  "note": "Wavy seam on the rear left seat. The buyer turned the car down.",
+  "car": "ssf-refused"
+ },
+ {
+  "id": "ssf-refused-scuff-marks",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyae00/going_back_into_the_queue/",
+  "issue": "Dirty or not prepped",
+  "part": "",
+  "state": "CA",
+  "city": "",
+  "delivery_center": "South San Francisco, CA",
+  "delivery_date": "",
+  "issue_date": "2026-12-30",
+  "reported_date": "2026-12-31",
+  "found": "At delivery",
+  "fixed": "",
+  "vin_range": "",
+  "note": "Marks in several places that looked like scuffs but polished out. The buyer turned the car down.",
+  "car": "ssf-refused"
+ },
+ {
+  "id": "clearcoat-scratch-above-frunk",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/comment/19uz4ediuwrib/",
+  "issue": "Scuffs, scratches & dents",
+  "part": "Hood",
+  "state": "",
+  "city": "",
+  "delivery_center": "",
+  "delivery_date": "",
+  "issue_date": "",
+  "reported_date": "2026-12-31",
+  "found": "After delivery",
+  "fixed": "",
+  "vin_range": "",
+  "note": "Clear coat scratch on top of the hood, visible only in direct sun and missed at pickup on a gloomy day."
+ },
+ {
+  "id": "delivered-dirty-outside",
+  "source": "Post",
+  "url": "https://www.reddit.com/r/RivianR2/comments/1yyfhyy/comment/19uz1qh4pbi2r/",
+  "issue": "Dirty or not prepped",
+  "part": "",
+  "state": "",
+  "city": "",
+  "delivery_center": "",
+  "delivery_date": "",
+  "issue_date": "",
+  "reported_date": "2026-12-31",
+  "found": "At delivery",
+  "fixed": "Yes",
+  "vin_range": "",
+  "note": "Exterior was not clean at delivery. Rivian had the owner open a detailing request, and the car was cleaned."
  }
 ]

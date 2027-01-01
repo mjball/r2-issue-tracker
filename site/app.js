@@ -201,6 +201,10 @@ function draw() {
   if ($('f-q') !== document.activeElement) $('f-q').value = on.q ?? '';
   $('count').textContent = `${some(cars(list), 'car')}, ${some(list.length, 'problem')}`;
   $('clear').hidden = !active;
+  // The filters sit below the car, so say at the top when its numbers are not the whole picture.
+  const named = Object.entries(on).filter(([k]) => k !== 'when').map(([k, v]) => k === 'q' ? `“${v}”` : k === 'car' ? 'one car' : show(dim(k), v));
+  const undo = el('button', { type: 'button', id: 'only-clear', textContent: 'Show everything' }); undo.onclick = () => $('clear').onclick();
+  $('only').hidden = !active; $('only').replaceChildren(`Showing only: ${named.join(', ')}.`, ' ', undo);
   const focus = document.activeElement?.id;
   views(); trends(); map(); bars(); drawClean(); drawMentions();
   if (focus && $(focus) && document.activeElement?.id !== focus) $(focus).focus({ preventScroll: true }); // redrawing must not lose the keyboard position

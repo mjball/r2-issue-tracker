@@ -24,11 +24,12 @@ nav a:not(.logo):not(.btn){color:var(--ink);padding-block:10px;font-weight:500}n
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(16px,3vw,40px) clamp(20px,3vw,36px)}
 .hero p{margin-top:16px;font-size:17px}.hero .dim{font-size:14px}
 .hero svg{display:block;width:100%;height:auto;overflow:visible}
-.paint{fill:light-dark(#fbfbf9,#a2a39f)}.shade{fill:light-dark(#ecece7,#8f908c)}.lite{fill:light-dark(#fff,#b7b8b3)}.ground{fill:light-dark(#cdcdc6,#111)}
+/* Close to Rivian's Forest Green as it looks in their photos. Lighter at night, so the dark trim still shows. */
+.paint{fill:light-dark(#3b4b2e,#52663f)}.shade{fill:light-dark(#303d25,#455734)}.lite{fill:light-dark(#5a6b4b,#728560)}.ground{fill:light-dark(#cdcdc6,#111)}
 .roof,.clad{fill:light-dark(#2c2d2e,#333435)}.under,.well{fill:light-dark(#161717,#0b0b0b)}.windscreen{fill:light-dark(#8f979a,#4a5054)}.sill{fill:light-dark(#8a8b88,#5a5b59)}.amber{fill:#e08a2c}.pane{fill:light-dark(#4b5154,#1a1d1f)}.glint{fill:#fff;opacity:.09}
-.seam{fill:none;stroke:light-dark(#a6a69f,#5f5f5c);stroke-width:1.8}.grip{fill:none;stroke:light-dark(#a6a69f,#5f5f5c);stroke-width:1.8}.mirror{fill:light-dark(#dcdcd6,#8f908c);stroke:light-dark(#2c2d2e,#1a1a1a);stroke-width:2}
+.seam{fill:none;stroke:light-dark(#1e2717,#28331f);stroke-width:1.8}.grip{fill:none;stroke:light-dark(#1e2717,#28331f);stroke-width:1.8}.mirror{fill:light-dark(#3b4b2e,#52663f);stroke:light-dark(#2c2d2e,#1a1a1a);stroke-width:2}
 .lamp{fill:#fff;stroke:light-dark(#2c2d2e,#1a1a1a);stroke-width:3;stroke-linejoin:round}.tail{fill:#c9352c}.tyre{fill:light-dark(#1d1e1e,#0c0c0c)}.tread{fill:none;stroke:light-dark(#333,#242424);stroke-width:2}.rim{fill:light-dark(#3a3b3c,#242526)}.spoke{fill:none;stroke:light-dark(#c8c8c2,#8d8e8a);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.hub{fill:light-dark(#c8c8c2,#8d8e8a)}
-.mark{cursor:pointer}.tape{fill:var(--tape);opacity:.9}.lead{fill:none;stroke:var(--tape);stroke-width:2}.mark text{font-size:19px;font-weight:600;fill:var(--ink)}.mark:hover text,.mark.on text{fill:var(--tape)}
+.mark{cursor:pointer}.tape{fill:light-dark(#3f86ff,#82b0ff)}.lead{fill:none;stroke:var(--tape);stroke-width:2}.mark text{font-size:19px;font-weight:600;fill:var(--ink)}.mark:hover text,.mark.on text{fill:var(--tape)}
 
 /* When it showed up: the main switch */
 .views{display:grid;grid-template-columns:2.1fr 1fr 1fr 1fr;border-bottom:1px solid var(--line)}
@@ -74,7 +75,7 @@ th:first-child{text-align:start;position:sticky;left:0;background:var(--bg);font
 /* Reports */
 .report{display:grid;grid-template-columns:minmax(0,13fr) minmax(0,32fr);gap:4px 32px;border-top:1px solid var(--line);padding-block:18px}.report:first-child{border-top-color:var(--ink)}
 .report p+p{margin-top:8px}.report h3+p{margin-top:2px}.tag{display:inline-block;font-size:13px;font-weight:600;border:1px solid var(--edge);border-radius:3px;padding:1px 7px;margin:6px 6px 0 0}
-.same{display:block;border:0;background:none;color:var(--tape);font-size:14px;font-weight:600;padding:8px 0;min-height:36px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#more{margin-top:8px}#mentions,#clean{padding-inline-start:20px}
+.only{margin-top:12px;font-weight:600}.only button{border:0;background:none;color:var(--tape);font:inherit;min-height:36px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.same{display:block;border:0;background:none;color:var(--tape);font-size:14px;font-weight:600;padding:8px 0;min-height:36px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#more{margin-top:8px}#mentions,#clean{padding-inline-start:20px}
 footer{background:var(--field);margin-top:clamp(40px,6vw,80px);padding-block:32px;font-size:14px}footer div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 40px}
 
 /* The form */

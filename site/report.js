@@ -3,9 +3,9 @@
 const $ = id => document.getElementById(id), R = globalThis.R2Rules, opened = Date.now();
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const opts = (s, list, first) => s.replaceChildren(el('option', { value: '', textContent: first }), ...list.map(v => el('option', { value: v, textContent: v })));
-const FIELDS = ['issue', 'issue_date', 'found', 'fixed', 'note', 'state', 'delivery_center', 'delivery_date', 'vin6', 'nhtsa_id', 'email', 'url', 'website'];
+const FIELDS = ['issue', 'issue_date', 'found', 'fixed', 'part', 'note', 'state', 'delivery_center', 'delivery_date', 'vin6', 'nhtsa_id', 'email', 'url', 'website'];
 let entries = [];
-opts($('issue'), R.ISSUES, 'Choose one'); opts($('state'), [...STATES, 'Outside the US'], 'Choose one');
+opts($('issue'), R.ISSUES, 'Choose one'); opts($('part'), R.PARTS, 'Not sure'); opts($('state'), [...STATES, 'Outside the US'], 'Choose one');
 const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 $('issue_date').max = $('delivery_date').max = today;
 $('closed').hidden = !!SHEET_URL; $('send').disabled = !SHEET_URL;
@@ -46,7 +46,7 @@ $('form').addEventListener('submit', async ev => {
   if (p) return $(p[0]).focus();
   if (!SHEET_URL) return;
   if (r.source === 'Post') r.vin6 = r.nhtsa_id = r.email = ''; else r.url = '';
-  if (r.issue === 'No problems') r.issue_date = r.found = r.fixed = '';
+  if (r.issue === 'No problems') r.issue_date = r.found = r.fixed = r.part = '';
   $('send').disabled = true; $('send').textContent = 'Sending…';
   try {
     // No content-type header: that keeps it a simple request, which Apps Script needs.

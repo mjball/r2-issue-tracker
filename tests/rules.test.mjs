@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse, pickFile, deliveredOn } from '../scripts/nhtsa.mjs';
-import { assign, toEntries } from '../scripts/build.mjs';
+import { assign, readStarting, toEntries } from '../scripts/build.mjs';
 const { sortIssue, vinRange, cleanUrl, matchReport } = globalThis.R2Rules;
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -21,7 +21,7 @@ test('links to the same post are recognised, unsafe ones refused', () => {
 });
 
 test('NHTSA wording is sorted into plain issues', () => {
-  assert.equal(sortIssue('The front passenger door window became detached from its track mechanism', 'VISIBILITY/WIPER'), 'Windows');
+  assert.equal(sortIssue('The front passenger door window became detached from its track mechanism', 'VISIBILITY/WIPER'), 'Window separation');
   assert.equal(sortIssue('my vehicle began accelerating unintentionally', 'SERVICE BRAKES'), 'Unintended acceleration');
   assert.equal(sortIssue('ABS stopped working', 'SERVICE BRAKES'), 'Brakes');
   assert.equal(sortIssue('The windshield cracked and fell', 'VISIBILITY'), 'Lights, wipers & visibility');
@@ -30,7 +30,7 @@ test('NHTSA wording is sorted into plain issues', () => {
 const line = (id, comp, over = {}) => { const f = Array(51).fill(''); Object.assign(f, { 1: id, 3: 'RIVIAN', 4: 'R2', 5: '2027', 7: '20261210', 11: comp, 12: 'Westminster', 13: 'CO', 14: '7PD2EAABXVN', 16: '20261211', 19: 'window came off its track' }, over); return f.join('\t'); };
 test('a complaint listed under several components is one row, and other cars are ignored', async () => {
   const rows = await parse([line('1', 'BRAKES'), line('1', 'STEERING'), line('2', 'X', { 4: 'R1S' }), line('3', 'X', { 3: 'FORD' })]);
-  assert.equal(rows.length, 1); assert.equal(rows[0].issue, 'Windows'); assert.equal(rows[0].issue_date, '2026-12-10');
+  assert.equal(rows.length, 1); assert.equal(rows[0].issue, 'Window separation'); assert.equal(rows[0].issue_date, '2026-12-10');
 });
 
 test('the newest NHTSA file is used when the name changes with the year', async () => {
@@ -55,9 +55,9 @@ test('Asheville: two likely-same complaints are flagged, not merged', () => {
   assert.equal(e.length, 2); assert.equal(e.filter(x => x.maybe_same_as).length, 1);
 });
 
-const window_ = { id: 'N11784687', entry: 'N11784687', source: 'NHTSA', source_id: '11784687', status: 'Approved', issue: 'Windows', state: 'CO', city: 'Westminster', vin11: '7PD2EAABXVN', issue_date: '2026-12-10' };
+const window_ = { id: 'N11784687', entry: 'N11784687', source: 'NHTSA', source_id: '11784687', status: 'Approved', issue: 'Window separation', state: 'CO', city: 'Westminster', vin11: '7PD2EAABXVN', issue_date: '2026-12-10' };
 test('Colorado window: owner who gives the complaint number joins it; without it, flagged', () => {
-  const own = { id: 'R1', source: 'Owner', issue: 'Windows', state: 'CO', issue_date: '2026-12-11' };
+  const own = { id: 'R1', source: 'Owner', issue: 'Window separation', state: 'CO', issue_date: '2026-12-11' };
   assert.equal(matchReport({ ...own, nhtsa_id: '11784687' }, [window_]).kind, 'merge');
   assert.equal(matchReport(own, [window_]).kind, 'flag');
   assert.equal(matchReport({ ...own, state: 'GA' }, [window_]).kind, 'new');
@@ -67,6 +67,18 @@ test('Colorado window: owner who gives the complaint number joins it; without it
 test('rising needs three recent reports and a doubling', () => {
   const e = (issue, issue_date, state = 'CO') => ({ issue, issue_date, state }), { rising } = globalThis.R2Rules;
   const r = rising([e('Brakes', '2026-12-20'), e('Brakes', '2026-12-22', 'TX'), e('Brakes', '2026-12-26'), e('Brakes', '2026-11-20'),
-    e('Windows', '2026-12-20'), e('Windows', '2026-12-21'), e('Other', ''), e('Other', '2027-02-01')], '2027-01-01T05:00:00Z');
+    e('Window separation', '2026-12-20'), e('Window separation', '2026-12-21'), e('Other', ''), e('Other', '2027-02-01')], '2027-01-01T05:00:00Z');
   assert.deepEqual(r, [{ issue: 'Brakes', now: 3, before: 1, states: ['CO', 'TX'] }]);
+});
+
+test('starting reports are checked before they are used', () => {
+  const ok = { id: 'evxl-1', source: 'News', url: 'https://evxl.co/a/', issue: 'Panel gaps & alignment', part: 'Hood', reported_date: '2026-12-01', vin_range: '23,000s' };
+  const [e] = toEntries(assign(readStarting([ok]))); assert.equal(e.part, 'Hood'); assert.equal(e.vin_range, '23,000s');
+  assert.equal(toEntries(assign(readStarting([ok, { ...ok, id: 'evxl-2' }]))).length, 2); // one article can describe two cars
+  assert.throws(() => readStarting([ok, ok]));
+  for (const over of [{ id: '' }, { source: 'NHTSA' }, { url: 'x' }, { issue: 'Windows' }, { part: 'Flux' }, { reported_date: '' }, { vin_range: '23456' }, { state: 'Ohio' }, { note: 'x'.repeat(281) }]) assert.throws(() => readStarting([{ ...ok, ...over }]));
+});
+test('the starting reports in this repository are valid', () => readStarting(JSON.parse(read('../data/starting-reports.json'))));
+test('build problems in plain words are told apart', () => {
+  assert.equal(sortIssue('hood misaligned with uneven gaps', ''), 'Panel gaps & alignment'); assert.equal(sortIssue('arrived with a scratched bumper', ''), 'Scuffs, dents & paint'); assert.equal(sortIssue('water leak at the tailgate', ''), 'Water leaks');
 });

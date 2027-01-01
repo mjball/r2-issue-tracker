@@ -2,17 +2,24 @@
 // Plain script on purpose. The web page, the daily job and the Google Sheet all use this same file.
 // (tests/rules.test.mjs checks that sheet/Rules.gs is an exact copy.)
 
-var ISSUES = [
-  'Windows', 'Brakes', 'Unintended acceleration', 'Airbags & seatbelts', 'Driver assistance & cameras',
-  'Electrical & shutdowns', 'Battery & charging', 'Charge port door', 'Doors & locks', 'Paint & body',
-  'Steering & suspension', 'AC & heating', 'Software, screens & audio', 'Interior & trim',
-  'Noises & rattles', 'Lights, wipers & visibility', 'Other', 'No problems',
+// How the car was put together and handed over. The first three are what the site leads with.
+var BUILD_ISSUES = [
+  'Window separation', 'Panel gaps & alignment', 'Scuffs, dents & paint', 'Doors & locks', 'Charge port door',
+  'Interior & trim', 'Noises & rattles', 'Water leaks',
 ];
+// How the car works.
+var SYSTEM_ISSUES = [
+  'Brakes', 'Unintended acceleration', 'Airbags & seatbelts', 'Driver assistance & cameras', 'Electrical & shutdowns',
+  'Battery & charging', 'Steering & suspension', 'AC & heating', 'Software, screens & audio', 'Lights, wipers & visibility', 'Other',
+];
+var ISSUES = BUILD_ISSUES.concat(SYSTEM_ISSUES, ['No problems']);
+// Where on the car. Optional.
+var PARTS = ['Hood', 'Front bumper', 'Fenders', 'Windshield', 'Front doors', 'Rear doors', 'Roof', 'Tailgate', 'Rear bumper', 'Wheels', 'Seats', 'Dashboard & screens', 'Elsewhere'];
 
 // First rule that matches wins. `text` is the description, `parts` is NHTSA's own component list.
 var ISSUE_RULES = [
   { issue: 'Unintended acceleration', text: /(unintend|uncontrol|uncommand|sudden)\w*\s+(\w+\s+)?accelerat|accelerat\w*\s+(unintention|uncontrol|on its own|by itself)/i },
-  { issue: 'Windows', text: /windows?\b(?!s?hield)[^.]{0,80}\b(track|detach\w*|fell|fall\w*|regulator|dropp?\w*|stuck|off)\b/i },
+  { issue: 'Window separation', text: /windows?\b(?!s?hield)[^.]{0,80}\b(track|detach\w*|fell|fall\w*|regulator|dropp?\w*|stuck|off)\b/i },
   { issue: 'Airbags & seatbelts', parts: /AIR BAG|SEAT BELT/i },
   { issue: 'Driver assistance & cameras', parts: /FORWARD COLLISION|LANE DEPARTURE|BACK OVER/i },
   { issue: 'Brakes', parts: /BRAKE/i },
@@ -23,7 +30,10 @@ var ISSUE_RULES = [
   { issue: 'Electrical & shutdowns', parts: /ELECTRICAL/i },
   { issue: 'Lights, wipers & visibility', parts: /VISIBILITY|LIGHT/i },
   { issue: 'Doors & locks', parts: /LATCHES|LOCKS/i },
-  { issue: 'Paint & body', parts: /STRUCTURE/i },
+  { issue: 'Water leaks', text: /water (leak|intrusion)|leak\w*[^.]{0,30}\b(rain|car ?wash|sunroof|cabin)/i },
+  { issue: 'Panel gaps & alignment', text: /panel gap|misalign|(hood|door|tailgate|liftgate|fender|panel)s?\b[^.]{0,40}\b(not aligned|uneven|gaps?)\b/i },
+  { issue: 'Scuffs, dents & paint', text: /\b(scratch\w*|scuff\w*|dent(s|ed)?|paint\w*|chipped)\b/i },
+  { issue: 'Panel gaps & alignment', parts: /STRUCTURE/i },
 ];
 
 function sortIssue(text, parts) {
@@ -91,6 +101,7 @@ function likeness(a, b) {
   if (a.state && b.state && a.state !== b.state) return 0;
   if (a.vin6 && b.vin6 && a.vin6 !== b.vin6) return 0;
   if (a.vin11 && b.vin11 && lower(a.vin11) !== lower(b.vin11)) return 0;
+  if (a.vin_range && b.vin_range && a.vin_range !== b.vin_range) return 0;
   var delivered = daysApart(a.delivery_date, b.delivery_date);
   if (delivered !== null && delivered > 14) return 0;
   var p = 0;
@@ -135,19 +146,30 @@ function matchReport(row, rows) {
 }
 
 // Issues with at least 3 reports in the last 30 days, and at least twice as many as in the 30 days before.
-// Uses the date it happened. `today` is when the data was last checked, so an old copy never claims to be current.
+// Uses trendDate below. `today` is when the data was last checked, so an old copy never claims to be current.
 function rising(entries, today) {
+  return recent(entries, today).filter(function (x) { return x.now >= 3 && x.now >= 2 * x.before; });
+}
+
+// The date used for trends. A news article can describe many older cases, so its own date would show a false spike.
+function trendDate(e) {
+  var news = (e.sources || []).length && e.sources.every(function (s) { return s.type === 'News'; });
+  return e.issue_date || (news ? '' : e.reported_date) || '';
+}
+
+// Reports per issue in the last 30 days and in the 30 days before.
+function recent(entries, today) {
   var end = Date.parse(today.slice(0, 10)), n = {};
   entries.forEach(function (e) {
-    var ago = (end - Date.parse(e.issue_date)) / 864e5;
+    var ago = (end - Date.parse(trendDate(e))) / 864e5;
     if (e.issue === 'No problems' || !(ago >= 0 && ago < 60)) return;
     var x = n[e.issue] = n[e.issue] || { issue: e.issue, now: 0, before: 0, states: [] };
     if (ago < 30) { x.now++; if (e.state && x.states.indexOf(e.state) < 0) x.states.push(e.state); } else x.before++;
   });
-  return Object.keys(n).map(function (k) { return n[k]; }).filter(function (x) { return x.now >= 3 && x.now >= 2 * x.before; })
+  return Object.keys(n).map(function (k) { return n[k]; })
     .sort(function (a, b) { return b.now - a.now; });
 }
 
 if (typeof globalThis !== 'undefined') {
-  globalThis.R2Rules = { ISSUES: ISSUES, sortIssue: sortIssue, vinRange: vinRange, cleanUrl: cleanUrl, shownUrl: shownUrl, scrub: scrub, likeness: likeness, matchReport: matchReport, rising: rising, FLAG_AT: FLAG_AT };
+  globalThis.R2Rules = { ISSUES: ISSUES, BUILD_ISSUES: BUILD_ISSUES, SYSTEM_ISSUES: SYSTEM_ISSUES, PARTS: PARTS, sortIssue: sortIssue, vinRange: vinRange, cleanUrl: cleanUrl, shownUrl: shownUrl, scrub: scrub, likeness: likeness, matchReport: matchReport, rising: rising, recent: recent, trendDate: trendDate, FLAG_AT: FLAG_AT };
 }

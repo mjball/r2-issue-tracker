@@ -9,7 +9,7 @@ const STATES = { Alabama: 'AL', Alaska: 'AK', Arizona: 'AZ', Arkansas: 'AR', Cal
 
 // Everyday words for each issue. Posts have no component list, so these do the sorting. First match wins.
 const WORDS = [
-  ['Windows', /\bwindows?\b(?!.{0,12}(sticker|tint))[^.!?]{0,60}\b(track|fell|fall|drop|stuck|regulator|detach|broke|issue|problem|won.?t)|(track|regulator|broken|stuck)[^.!?]{0,30}\bwindow/i],
+  ['Window separation', /\bwindows?\b(?!.{0,12}(sticker|tint))[^.!?]{0,60}\b(track|fell|fall|drop|stuck|regulator|detach|broke|issue|problem|won.?t)|(track|regulator|broken|stuck)[^.!?]{0,30}\bwindow/i],
   ['Brakes', /\b(brakes?|braking|abs)\b[^.!?]{0,60}\b(fail|fault|error|warning|malfunction|not work|stopped work|spongy|issue)/i],
   ['Airbags & seatbelts', /\b(air ?bag|seat ?belt)/i],
   ['Charge port door', /charge (port )?door/i],
@@ -17,7 +17,6 @@ const WORDS = [
   ['AC & heating', /\b(thermal (system )?fault|no heat|heat pump|a\/c|air condition\w*|compressor)\b/i],
   ['Electrical & shutdowns', /\b(bricked|shut ?down|went dark|stuck in park|towed|flatbed)/i],
   ['Driver assistance & cameras', /\b(autonomy|lane (keep|change)|blind.?spot|cameras?)\b[^.!?]{0,50}\b(fog|fail|fault|error|issue|not work|swerv)/i],
-  ['Paint & body', /\b(paint|panel gap|misalign\w*|scratch\w*|dent)\b/i],
   ['Doors & locks', /\b(door|liftgate|frunk|key fob|fob)\b[^.!?]{0,40}\b(stuck|won.?t|fail|handle|latch|issue)/i],
   ['Steering & suspension', /\b(steering|suspension|strut|damper|clunk\w*)\b/i],
   ['Lights, wipers & visibility', /\b(wipers?|headlights?)\b[^.!?]{0,40}\b(not work|fail|stuck|issue)/i],

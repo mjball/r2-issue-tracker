@@ -8,6 +8,7 @@ permissions: { contents: write, pages: write, id-token: write }
 concurrency: { group: publish, cancel-in-progress: false }
 jobs:
   publish:
+    if: github.event.repository.private != true   # waits until the repository is public
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: { name: github-pages, url: '${{ steps.out.outputs.page_url }}' }

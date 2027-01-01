@@ -27,11 +27,12 @@ const DIMS = [
 // The site opens on problems a quality check could have caught: present at handover, or showing within a week.
 const { timing } = R2Rules, EARLY = ['Before handover', 'At delivery', 'First week'];
 const VIEWS = { '': e => EARLY.includes(timing(e)), later: e => timing(e) === 'Later', unknown: e => timing(e) === 'Not known', all: () => true };
+const PLACE = ['state', 'center', 'vin', 'delivered']; // the filters that also make sense for a car with no problems
 const MORE = ['part', 'happened', 'delivered', 'found', 'fixed', 'source'];
 let moreOpen = false;
 const dim = key => DIMS.find(d => d.key === key);
 const show = (d, v) => d.show ? d.show(v) : v;
-let all = [], mentions = [], today = '', limit = PAGE, side = 'center', axis = 'happened';
+let all = [], clean = [], mentions = [], today = '', limit = PAGE, side = 'center', axis = 'happened';
 const on = {}; // active filters, key -> value; `q` is the search box
 
 // Every count on the page is cars, so one car with ten problems counts once.
@@ -47,11 +48,12 @@ function set(key, v) { if (v) on[key] = v; else delete on[key]; limit = PAGE; dr
 
 function drawFilters() {
   // A filter with nothing to choose from yet stays out of the way.
-  const have = DIMS.filter(d => tally(all, d).length), extra = have.filter(d => MORE.includes(d.key));
+  const from = d => PLACE.includes(d.key) ? all.concat(clean) : all;
+  const have = DIMS.filter(d => tally(from(d), d).length), extra = have.filter(d => MORE.includes(d.key));
   const open = moreOpen || extra.some(d => on[d.key]);
   $('more-filters').hidden = !extra.length; $('more-filters').textContent = open ? 'Fewer filters' : 'More filters'; $('more-filters').setAttribute('aria-expanded', open);
   $('filters').replaceChildren(...have.filter(d => open || !extra.includes(d)).map(d => {
-    const opts = tally(all, d);
+    const opts = tally(from(d), d);
     const s = el('select', { id: 'f-' + d.key }, el('option', { value: '', textContent: 'Any' }),
       ...opts.map(([v]) => el('option', { value: v, textContent: show(d, v) })));
     s.onchange = () => set(d.key, s.value);
@@ -117,9 +119,10 @@ function bars() {
   const d = dim(side), rows = tally(all.filter(e => matches(e, d.key)), d), kept = rows.filter(r => r[1] >= (d.min ?? 1) || on[d.key] === r[0]);
   const top = Math.max(1, ...kept.map(r => r[1])), blank = cars(all.filter(e => matches(e, d.key) && !d.get(e).some(Boolean))), held = rows.length - kept.length;
   $('side-title').textContent = { center: 'By delivery center', part: 'By part of the car', found: 'By when it showed up', area: 'By area', fixed: 'Fixed or not', source: 'By source' }[side];
+  const good = new Map(side === 'center' ? tally(spotless('center'), d) : []);
   const out = kept.slice(0, 12).map(([v, n]) => {
     const i = el('i'); i.style.width = `${n / top * 100}%`;
-    const b = el('button', { className: 'bar', type: 'button', id: `b-${d.key}-${v}` }, el('span', { textContent: show(d, v) }), el('span', {}, i), el('b', { textContent: n }));
+    const b = el('button', { className: 'bar', type: 'button', id: `b-${d.key}-${v}` }, el('span', { textContent: show(d, v) + (good.has(v) ? ` (${good.get(v)} more with no problems)` : '') }), el('span', {}, i), el('b', { textContent: n }));
     b.setAttribute('aria-pressed', on[d.key] === v); b.onclick = () => set(d.key, on[d.key] === v ? '' : v); return b;
   });
   if (!kept.length) { const p = el('p', { textContent: held ? `No center has ${d.min} cars here yet, which is too few to compare fairly. ` : 'No report says this yet. Owners are the best source for it. ' }); p.append(el('a', { href: 'report.html', textContent: 'Add a report' })); out.push(el('div', { className: 'blank' }, p)); }
@@ -152,6 +155,15 @@ function map() {
   }));
   const blank = cars(all.filter(e => matches(e, 'state') && !TILES.some(t => t[0] === e.state)));
   $('map-foot').textContent = `NHTSA complaints use the owner's home state.${blank ? ` No US state is given for ${some(blank, 'car')}.` : ''}`;
+}
+
+// Cars delivered with nothing wrong. They are kept apart, so they are in no problem count or chart.
+const spotless = skip => clean.filter(e => PLACE.every(k => k === skip || !on[k] || dim(k).get(e).includes(on[k])));
+function drawClean() {
+  const list = spotless(), used = PLACE.filter(k => on[k]).length;
+  $('clean-sub').textContent = list.length ? `${some(cars(list), 'car')}${used ? ' matching your filters' : ''}. Not part of any count or chart above, except as a note beside a delivery center.`
+    : clean.length ? 'None match these filters.' : 'Nobody has reported one yet. Good deliveries count too, because they put the problems in context.';
+  $('clean').replaceChildren(...list.slice(0, 50).map(e => el('li', {}, [e.delivery_center || e.state || 'Place not given', e.delivery_date && `delivered ${day(e.delivery_date)}`, e.vin_range && `VIN ${e.vin_range}`].filter(Boolean).join(', ') + (e.note ? `: ${e.note}` : ''))));
 }
 
 const link = (href, words) => /^https:\/\//.test(href) ? el('a', { href, textContent: words, rel: 'noopener nofollow ugc' }) : words;
@@ -190,7 +202,7 @@ function draw() {
   $('count').textContent = `${some(cars(list), 'car')}, ${some(list.length, 'problem')}`;
   $('clear').hidden = !active;
   const focus = document.activeElement?.id;
-  views(); trends(); map(); bars(); drawMentions();
+  views(); trends(); map(); bars(); drawClean(); drawMentions();
   if (focus && $(focus) && document.activeElement?.id !== focus) $(focus).focus({ preventScroll: true }); // redrawing must not lose the keyboard position
   cross(list);
   $('list').replaceChildren(...(list.length ? list.slice(0, limit).map(report) : [el('p', { className: 'empty', textContent: 'No reports match these filters.' })]));
@@ -223,7 +235,10 @@ let wide = innerWidth; addEventListener('resize', () => { if ((wide < 620) !== (
 document.title = SITE_NAME + ': R2 issue tracker'; document.querySelector('[data-name]').textContent = SITE_NAME;
 
 fetch('data/reports.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
-  all = d.entries.filter(e => e.issue !== 'No problems'); today = d.checked; mentions = d.mentions ?? [];
+  all = d.entries.filter(e => e.issue !== 'No problems');
+  // If the same car also has a problem from its first week, or an undated one, it was not a clean delivery.
+  const bad = new Set(all.filter(e => timing(e) !== 'Later').map(e => e.car)); clean = d.entries.filter(e => e.issue === 'No problems' && !bad.has(e.car));
+  today = d.checked; mentions = d.mentions ?? [];
   for (const [k, v] of new URLSearchParams(location.search)) if (v && (k === 'q' || k === 'car' || dim(k) || (k === 'when' && Object.hasOwn(VIEWS, v)))) on[k] = v;
   drawFilters();
   $('fresh').textContent = `Last checked ${new Date(d.checked).toLocaleDateString('en-US', { dateStyle: 'medium' })}. ${some(all.length, 'problem')} on ${some(cars(all), 'car')} so far, including every R2 complaint filed with NHTSA.`;

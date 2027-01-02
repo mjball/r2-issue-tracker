@@ -1,0 +1,7 @@
+*.exr
+*.npz
+*.png
+out/
+__pycache__/
+*.json
+!calls_*.json

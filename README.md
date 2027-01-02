@@ -9,7 +9,8 @@ A plain website for exploring problems reported on Rivian R2s. Unofficial. No AI
 - `scripts/feeds.mjs` holds the forum and Reddit feeds, which are off.
 - `reddit-app/` is the separate Reddit app.
 - `sheet/` is the script for the private Google Sheet that stores owner reports.
-- `site/plates.js` holds the field guide: the drawing, the description and the checking tip for each issue. A new issue in `rules.js` needs an entry there too, and the tests check for it.
+- `art/` holds the 3D model and scripts behind the drawings. The finished pictures are in `site/art/`.
+- `site/plates.js` holds the field guide: the callouts, the description and the checking tip for each issue. A new issue in `rules.js` needs an entry there too, and the tests check for it.
 - `site/rules.js` holds the issue list, the keyword sorting and the duplicate rules. After editing it, copy it to `sheet/Rules.gs`.
 
 Try it: `node scripts/refresh.mjs`, then `npx serve site`. Test it: `node --test tests/*.test.mjs`.

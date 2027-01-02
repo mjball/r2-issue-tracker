@@ -72,8 +72,8 @@ function views() {
   }));
   const now = all.filter(e => matches(e, 'area'));
   for (const m of document.querySelectorAll('.mark')) {
-    const a = m.dataset.area, t = m.querySelector('text'); t.dataset.name ??= t.textContent;
-    t.textContent = `${t.dataset.name} ${cars(now.filter(e => R2Rules.groupOf(e.issue) === a))}`; m.classList.toggle('on', on.area === a);
+    const a = m.dataset.area, t = m.querySelector('.label'); t.dataset.name ??= t.textContent;
+    t.replaceChildren(t.dataset.name, el('small', { textContent: ' ' + cars(now.filter(e => R2Rules.groupOf(e.issue) === a)) })); m.setAttribute('aria-pressed', on.area === a);
   }
 }
 
@@ -291,7 +291,7 @@ $('across').append(...['state', 'happened', 'vin', 'delivered', 'center', 'part'
 $('across').onchange = draw;
 $('side').append(...['center', 'area', 'part', 'found', 'fixed', 'source'].map(k => el('option', { value: k, textContent: dim(k).name })));
 $('side').onchange = () => { side = $('side').value; draw(); };
-$('car').innerHTML = HERO; // our own fixed drawing, never report text
+$('car').append(carFigure());
 for (const m of document.querySelectorAll('.mark')) m.onclick = () => set('area', on.area === m.dataset.area ? '' : m.dataset.area);
 let wide = innerWidth; addEventListener('resize', () => { if ((wide < 620) !== (innerWidth < 620)) { wide = innerWidth; if (all.length) draw(); } });
 const TITLE = document.title = SITE_NAME + ': a field guide to R2 defects'; document.querySelector('[data-name]').textContent = SITE_NAME;

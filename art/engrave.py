@@ -40,6 +40,7 @@ def engrave(name,sp=None,tint=True,crop=None,out=None):
         for k_,f_ in(('plastic',.62),('pad',.6),('mat',.55),('black',.3),('carpet',.9)):T=np.where(mask(d,m,'mat',k_)&~mask(d,m,'obj','wall','console','sidewall'),T*f_,T)
         T=np.clip(T,.02,1)
     pale=mask(d,m,'mat','mark');T=np.where(pale,1,T);T=np.where(mask(d,m,'mat','glow'),np.maximum(T,.9),T);T=np.where(mask(d,m,'mat','primer'),np.maximum(T,.86),T)
+    T=np.where(mask(d,m,'mat','lamp'),np.maximum(T,.965),T);T=np.where(mask(d,m,'obj','lampframe','lampwell','noseband','hookwell','tailband','deadbit'),T*.45,T) # lit lamps are bare paper, their housings near black
     trim=mask(d,m,'mat','body')&(lum(alb)<.03)&(np.abs(alb[...,0]-alb[...,1])<.004);T=np.where(trim,T*.62-.05,T);T=np.clip(T,0,1)
     if name=='win':
         gap,lo,ed=window(d,m);T=np.where(gap,np.clip(T*.30,0,.22),T);xx=np.mgrid[0:h,0:w][1]+np.mgrid[0:h,0:w][0]*.55;T=np.where(lo,np.clip(.66+.20*T+.16*(np.sin(xx/46.)>.72),0,.97),T);body=body|gap;g=g&~gap
@@ -63,6 +64,7 @@ def engrave(name,sp=None,tint=True,crop=None,out=None):
     L=np.maximum(L,sm(.035,.16,blur(e['color'],.7))*.95*body*~glass);L=np.maximum(L,sm(.10,.32,blur(e['crease'],.7))*.8*body)
     ink=1-(1-ink)*(1-L)
     ink*=(body|(blur(((g)&(T<.93)).astype(np.float32),4)>.25)|(cv2.dilate(cv2.morphologyEx(body.astype(np.uint8),cv2.MORPH_OPEN,np.ones((7,7))),np.ones((11,11)))>0))
+    if name=='car':ink=np.where(mask(d,m,'obj','halo','lightbar'),0,ink) # too small for outlines on both sides
     ink=sm(.28,.72,blur(ink,.55)+.10*(fbm(h,w,5,2,3)-.5)) # ink spread on damp paper
     P=paper(h,w,'#f4ecd9',.028,2)
     img=P.copy()
@@ -74,8 +76,8 @@ def engrave(name,sp=None,tint=True,crop=None,out=None):
             mk=shift(mk.astype(np.float32),dx,dy);q=blur(mk,2.6)+wob2*.5*(blur(mk,6)*(1-blur(mk,6))*4);q=sm(.42,.58,q);edge=np.clip(q-blur(q,7),0,1)
             dn=q*(.62+.55*(wa-.25)+.8*edge)*den*(.60+.55*(1-T));dn=np.clip(dn,0,1)[...,None];img=img*(1-dn*(1-hexc(col)))
         ar,ag,ab=[alb[...,i] for i in range(3)];bodyp=mask(d,m,'mat','body','mirror','vcol')
-        green=bodyp&(ag<9)&(ag>ar*1.12)&(ag>ab*1.3)&(ag>.022);wash(green,'#6d8f4e',1.0);wash(green&(T<.45),'#3f6b52',.6,3,2)
-        wash(body&(ar>.3)&(ag<.1),'#d2452f',1.05);wash(body&(ar>.45)&(ag>.1)&(ag<.35)&(ab<.1),'#e2912f',1.05)
+        green=bodyp&(ag<9)&(ag>ar*1.12)&(ag>ab*1.3)&(ag>.022);wash(green,'#6d8f4e',1.0);wash(green&(blur(T,7)<.45),'#3f6b52',.6,3,2)
+        wash((body&(ar>.3)&(ag<.1))|mask(d,m,'mat','tailred'),'#d2452f',1.05);wash(body&(ar>.45)&(ag>.1)&(ag<.35)&(ab<.1),'#e2912f',1.05)
         wash(glass|(bodyp&(ab>ar*1.15)&(ab<.06)),'#9dbcc0',.75)
         for k_,c_,q_ in(('mud','#9a7046',1.),('water','#a9cdd6',.8),('brass','#dfae4e',1.05),('red','#c8452f',1.),('leather','#d8c6a2',.85),('glow','#eda93c',1.1),('wood','#c98f4e',1.05),('knit','#d9cdb0',.8),('screen','#8fb3c0',.9),('coil','#dd7a33',1.),('carpet','#cdb78d',.8),('mat','#8f9fa3',.8)):
             mk=mask(d,m,'mat',k_)

@@ -9,7 +9,7 @@ def img(n,cs):
 def principled(name,col,rough=.5,metal=0,coat=0,tr=0,alpha=1):
     m=bpy.data.materials.new(name);m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(*col,1);b.inputs['Roughness'].default_value=rough;b.inputs['Metallic'].default_value=metal;b.inputs['Coat Weight'].default_value=coat;b.inputs['Alpha'].default_value=alpha;return m
 def materials(paint=(.045,.085,.03)):
-    M={k:principled(k,*v) for k,v in dict(rubber=((.012,.012,.012),.6),glass=((.02,.025,.028),.05,0,1,0,.55),tyre=((.018,.018,.018),.75),rim=((.03,.03,.032),.35,.6),spoke=((.16,.16,.165),.32,.7),dark=((.012,.012,.013),.7),steel=((.45,.45,.45),.35,1),caliper=((.75,.22,.02),.4),seat=((.16,.15,.14),.7),mirror=(paint,.3,0,.8),mirrorglass=((.5,.55,.6),.05,1),lamp=((.95,.95,.92),.2,0,1),lamp2=((.6,.62,.62),.12,.3,1),rearglass=((.02,.026,.03),.05,0,1),glassedge=((.35,.5,.45),.15)).items()}
+    M={k:principled(k,*v) for k,v in dict(rubber=((.012,.012,.012),.6),glass=((.02,.025,.028),.05,0,1,0,.55),tyre=((.018,.018,.018),.75),rim=((.03,.03,.032),.35,.6),spoke=((.16,.16,.165),.32,.7),dark=((.012,.012,.013),.7),steel=((.45,.45,.45),.35,1),caliper=((.75,.22,.02),.4),seat=((.16,.15,.14),.7),mirror=(paint,.3,0,.8),mirrorglass=((.5,.55,.6),.05,1),lamp=((.95,.95,.92),.2,0,1),lamp2=((.6,.62,.62),.12,.3,1),skid=((.17,.17,.17),.5,.3),amber=((.85,.3,.02),.3),tailred=((.55,.012,.012),.25,0,1),rearglass=((.02,.026,.03),.05,0,1),glassedge=((.35,.5,.45),.15)).items()}
     for k,v in dict(pad=((.03,.031,.032),.62),wood=((.42,.25,.12),.45),metal=((.42,.42,.41),.3,.9),knit=((.36,.35,.32),.85),flock=((.03,.03,.033),.95),paper=((.75,.72,.64),.8),green=((.06,.13,.05),.5),orange=((.75,.24,.03),.6),black=((.01,.01,.01),.15),screen=((.03,.045,.06),.12,0,1),motor=((.2,.2,.2),.5,.3),motorl=((.5,.5,.5),.6),battery=((.33,.33,.33),.5),steelx=((.6,.6,.6),.4,.2),coil=((.8,.2,.03),.5)).items(): M[k]=principled(k,*v)
     vm=principled('vcol',(1,1,1),.42,0,.25);at=vm.node_tree.nodes.new('ShaderNodeVertexColor');at.layer_name='c';vm.node_tree.links.new(at.outputs[0],vm.node_tree.nodes['Principled BSDF'].inputs['Base Color']);M['vcol']=vm
     gt=M['wood'].node_tree;wv=gt.nodes.new('ShaderNodeTexNoise');mp=gt.nodes.new('ShaderNodeMapping');tc=gt.nodes.new('ShaderNodeTexCoord');gt.links.new(tc.outputs['Object'],mp.inputs[0]);mp.inputs['Scale'].default_value=(40,1.3,60);gt.links.new(mp.outputs[0],wv.inputs['Vector']);wv.inputs['Scale'].default_value=1.4;wv.inputs['Detail'].default_value=6;cr=gt.nodes.new('ShaderNodeValToRGB');gt.links.new(wv.outputs[0],cr.inputs[0]);cr.color_ramp.elements[0].position=.35;cr.color_ramp.elements[0].color=(.22,.115,.05,1);cr.color_ramp.elements[1].position=.68;cr.color_ramp.elements[1].color=(.55,.34,.17,1);gt.links.new(cr.outputs[0],gt.nodes['Principled BSDF'].inputs['Base Color'])
@@ -73,7 +73,7 @@ def shot(name):
     X=name.endswith('x');name=name.rstrip('x');build(M,drop=name=='win',skin=not X)
     if X:inside(M,name=='win')
     g=ground();world()
-    if name=='car': sun(14,44,3.1,1.2);cam((326,184,0),25,7,26,98,2400,1150)
+    if name=='car': sun(24,44,3.1,1.2);cam((322,186,0),38,7,26,98,2400,1150)
     if name=='low': sun(62,20,3.6,.8);cam((322,172,0),38,1.6,17,52,2600,1500)
     if name=='win': sun(-30,44,3.2,1);cam((272,122,-120),14,8,7.2,104,1600,1200)
     if name=='paint': burn(M);sun(-62,40,3.3,.8);cam((562,163,-132),-16,7,6.4,100,1600,1200)

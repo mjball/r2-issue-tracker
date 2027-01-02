@@ -174,20 +174,49 @@ def liner(M,c,s):
     for Y in(127,78):
         vs+=[(c[0]*U+66.5*U*math.cos(t),s*Y*U,(Z0-c[1])*U+66.5*U*math.sin(t)) for t in a]
     mesh('liner',vs+[(c[0]*U,s*78*U,(Z0-c[1])*U)],[(i,i+1,i+1+n,i+n) for i in range(n-1)]+[(n+i,n+i+1,2*n) for i in range(n-1)],M['dark'])
-def decal(name,x0,x1,y0,y1,r,mat,body_,off,front=True,nx=60):
-    """A thin shape laid onto the nose or tail. x is across the car."""
-    from shapely.geometry import box
-    p=box(x0+r,y0+r,x1-r,y1-r).buffer(r);V,F,nb=tri(p,2.5,(.6,));X=-30 if front else 690
+def lay(name,p,mat,body_,off,front=True,thick=.8):
+    """A thin shape laid onto the nose or tail. x is across the car, y is the height."""
+    V,F,nb=tri(p,1.6,(.6,));X=-30 if front else 690
     o=mesh(name,[P3(X,y,x) for x,y in V],F,mat);md=o.modifiers.new('s','SHRINKWRAP');md.target=body_;md.wrap_method='PROJECT';md.use_project_x=True;md.use_project_y=md.use_project_z=False;md.use_negative_direction=not front;md.use_positive_direction=front;md.offset=off*U
-    md=o.modifiers.new('t','SOLIDIFY');md.thickness=.8*U;md.offset=0;return o
+    md=o.modifiers.new('t','SOLIDIFY');md.thickness=thick*U;md.offset=0;return o
+def rr(x0,x1,y0,y1,r):
+    from shapely.geometry import box
+    return box(x0+r,y0+r,x1-r,y1-r).buffer(r,quad_segs=24)
+def decal(name,x0,x1,y0,y1,r,mat,body_,off,front=True,nx=60): return lay(name,rr(x0,x1,y0,y1,r),mat,body_,off,front)
+def wrap(name,Y0,x1,ya,yb,s,mat,off,lean=0,front=True,n=90,m=8):
+    """A strip that runs from the nose (or tail) around the corner and along the side, out to x1 on the side view."""
+    from scipy.ndimage import gaussian_filter1d as gf
+    vs=[]
+    for j in range(m+1):
+        y=ya+(yb-ya)*j/m;b=x1-lean*j/m if front else x1+lean*j/m;e=b+25 if front else b-25
+        xs=np.linspace(4,e,2400) if front else np.linspace(641,e,2400);w=width(xs,np.full(2400,y));w=np.maximum.accumulate(w) if front else w
+        L=np.r_[0,np.cumsum(np.hypot(np.diff(xs),np.diff(w)))];q=np.linspace(0,L[-1],900);x=np.interp(q,L,xs);v=np.interp(q,L,w);k=4/(q[1]-q[0]);x=gf(x,k,mode='nearest');v=gf(v,k,mode='nearest') # one smooth sweep, without the model's own facets
+        dx,dv=np.gradient(x),np.gradient(v);l=np.hypot(dx,dv)+1e-9;x,v=x-dv/l*off*(1 if front else -1),v+np.abs(dx)/l*off
+        i0=np.argmax(v>=Y0);i1=np.argmax(x>=b) if front else np.argmax(x<=b);u=np.linspace(i0,i1,n);vs+=[P3(np.interp(c,np.arange(900),x),y,s*np.interp(c,np.arange(900),v)) for c in u]
+    o=mesh(name,vs,[(j*n+i,j*n+i+1,(j+1)*n+i+1,(j+1)*n+i) for j in range(m) for i in range(n-1)],mat);md=o.modifiers.new('t','SOLIDIFY');md.thickness=.5*U;md.offset=0;return o
+LX=79 # headlamp centers, out from the middle
+def face(M,b):
+    """The front and rear lights and bumpers, measured from Rivian's published front drawing and photos."""
+    decal('noseband',-70,70,156,169.5,1,M['rubber'],b,.15);decal('lightbar',-67,67,157.6,165.6,.8,M['lamp'],b,.6)
+    for s in(-1,1):
+        wrap('noseband',LX+13,42.5,156,169.5,s,M['rubber'],.7,3);wrap('lightbar',LX+13.2,40,157.6,166.2,s,M['lamp'],1.1,3)
+        pill=lambda w,h:rr(s*LX-w,s*LX+w,174.5-h,174.5+h,w-.01)
+        lay('lampframe',pill(13.6,23.2),M['rubber'],b,.9);lay('halo',pill(12,21.6).difference(pill(8.2,17.8)),M['lamp'],b,1.7);lay('lampwell',pill(8.2,17.8),M['black'],b,1.2)
+        for y in(165.6,174.5,183.4):lay('headlamp',rr(s*LX-5.2,s*LX+5.2,y-2.9,y+2.9,1.3),M['lamp2'],b,1.9)
+        a0,z0=sorted((s*(LX-15),s*(LX+15)));lay('hookwell',rr(a0,z0,215,231.5,4),M['black'],b,.5);a0,z0=sorted((s*(LX-11.5),s*(LX+11.5)));lay('foglamp',rr(a0,z0,224.5,228.7,1.6),M['lamp2'],b,1.3)
+    lay('skid',Polygon([(-94,233),(-62,233),(-56,235.5),(56,235.5),(62,233),(94,233),(90,247.5),(-90,247.5)]).buffer(-1).buffer(1),M['skid'],b,.6)
+    lay('grille',Polygon([(-66,237.5),(66,237.5),(62,245.6),(-62,245.6)]),M['black'],b,1.3);lay('slat',rr(-62,62,240.8,242.2,.6),M['skid'],b,1.9)
+    for s in(-1,1): # the amber marker on the front of each wheel arch
+        c=WH[0];a=np.radians(np.linspace(212,224,9));V=[(c[0]+r*math.cos(q),c[1]+r*math.sin(q)) for r in(70.5,74) for q in a];V=np.array(V);w=width(V[:,0],V[:,1])+.5
+        mesh('amber',[P3(x,y,s*v) for (x,y),v in zip(V,w)],[(i,i+1,i+10,i+9) for i in range(8)],M['amber'])
+    # rear
+    lay('tailband',rr(-97,97,137,149.5,.6),M['rubber'],b,.2,False);lay('tailbar',rr(-97,97,138.6,145.6,.5),M['tailred'],b,.8,False)
+    for s in(-1,1):wrap('tailband',95,604,137,149.5,s,M['rubber'],.6,4,False);wrap('tailbar',95,607,138.6,145.8,s,M['tailred'],1.1,3,False)
+    decal('platearea',-46,46,212,231,3,M['black'],b,.5,False);lay('skidr',Polygon([(-94,236),(94,236),(88,247.5),(-88,247.5)]),M['skid'],b,.6,False)
 def build(M,drop=False,skin=True):
     if skin:
      b=shell(M)
-     decal('noseband',-82,82,157.5,167,4,M['rubber'],b,.15);decal('lightbar',-90,90,159.5,163.5,1.9,M['lamp'],b,.55)
-     for s in(-1,1):
-         a,z=sorted((s*68,s*93));decal('lampframe',a-2,z+2,150,186,10,M['rubber'],b,.3);decal('headlamp',a,z,164,183.5,7,M['lamp2'],b,.75)
-     decal('grille',-70,70,214,236,6,M['rubber'],b,.4)
-     decal('platearea',-34,34,196,216,3,M['rubber'],b,.35,False);decal('rearglass',-92,92,78,117,7,M['rearglass'],b,.3,False)
+     face(M,b);decal('rearglass',-92,92,78,117,7,M['rearglass'],b,.3,False)
     for i in range(len(panes)):
         for s in(-1,1):
             if drop and i==drop_pane() and s==-1: pane(M,i,s,dx=-5,dy=20,rot=7,inset=4.5,name='loose'); continue

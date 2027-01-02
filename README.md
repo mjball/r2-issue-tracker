@@ -47,6 +47,16 @@ New reports have the status **New**. Set it to **Approved** or **Rejected**. Cha
 
 If the daily job fails, GitHub emails you and the site keeps its last good data. After three days the page says the update has stopped.
 
+## Update the Roamer totals
+
+"R2s on Roamer" shows two totals from [Roamer's R2 tracker](https://evroamer.com/r2), with Roamer's permission: deliveries by week, and a count for each service center. Roamer's conditions:
+
+- Credit Roamer with a direct link to that page.
+- Call the numbers "R2s on Roamer" wherever they appear.
+- Never use them to work out a problem rate, overall or for a service center. `site/roamer.js` keeps them apart from the reports, and the tests check it.
+
+They are a dated copy in `site/data/roamer.json`. Roamer's terms bar reading its site with scripts, so the daily job doesn't. To update them, open the page, copy the two lists into the file by hand and change `taken`.
+
 ## Turn on the automatic feeds
 
 Both are off, and nothing is requested from either site, until you add these under Settings > Secrets and variables > Actions.

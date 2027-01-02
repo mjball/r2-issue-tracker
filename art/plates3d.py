@@ -170,7 +170,7 @@ def mirrorcam(M):
     for R in(13,21,29):tube('wave',[(243+R*math.sin(t),-156,139+R*math.cos(t)) for t in np.linspace(-.72,.72,40)],.85,M['mark'])
     near((250,142,-146),34,-4,112,sunat=(20,40));return [((243,139,-154),'t','Mirror camera')]
 def dead(M):
-    M['lamp']=M['black'];M['lamp2']=M['black']
+    M['lamp']=principled('lampoff',(.11,.11,.11),.25,0,1);M['lamp2']=M['lamp']
     for q in M['body'].node_tree.nodes:
         if q.type=='MIX' and q.inputs[7].default_value[2]>.8:q.inputs[7].default_value=(.012,.012,.013,1)
     build(M);near((30,186,-10),68,7,300,sunat=(25,42));return [((8,172,-76),'t','Lights stay dark')]
@@ -186,10 +186,8 @@ def motor(M):
         if o.name.split('.')[0] in('seat','dash','screen','wheelin','glass','glassedge','mirror','mirrorarm','mirrorglass','frunk','hvac','crash','crashr','cell','tray','rail') or (o.type=='MESH' and len(o.data.vertices) and (o.matrix_world@o.data.vertices[0].co).x>2.2):bpy.data.objects.remove(o)
     near((104,226,0),70,24,250,sunat=(40,50));return [((90,214,14),'t','Drive motor')]
 def lights(M):
-    build(M);b=bpy.data.objects['body'];decal('deadbit',-62,-34,159,164,1.5,M['black'],b,.95)
-    for i,Y in enumerate((-86,-74,-22,-10,2,14)):
-        for a in(1,):tube('ray',[(-6-0,Y+(Y+30)*.02,151),(-6,Y+(Y+30)*.14,141)],.8,M['mark'])
-    near((14,170,-42),62,6,150,sunat=(30,42));return [((5,161.5,-48),'b','Dead spot')]
+    build(M);b=bpy.data.objects['body'];decal('deadbit',-58,-22,157.4,165.8,.8,M['black'],b,1.1)
+    near((14,172,-58),62,6,120,sunat=(30,42));return [((5,161.5,-40),'b','Dead spot')]
 def wrong(M):
     t=M['body'].node_tree;n=t.nodes;b=n['Principled BSDF'];old=b.inputs['Base Color'].links[0].from_socket;g=n.new('ShaderNodeNewGeometry');sp=n.new('ShaderNodeSeparateXYZ');t.links.new(g.outputs['Position'],sp.inputs[0])
     def lt(a,v,op='LESS_THAN'):
@@ -278,5 +276,8 @@ def glove(M):
     s=bpy.context.scene;c=bpy.data.cameras.new('c');c.lens=40;o=bpy.data.objects.new('c',c);bpy.context.collection.objects.link(o);o.location=(1.92,-.10,1.0);o.rotation_euler=(mathutils.Vector((.12,.24,.27))-o.location).to_track_quat('-Z','Y').to_euler();s.camera=o;s.render.resolution_x,s.render.resolution_y=1600,1200;return None
 def side(M):
     build(M);ground();world();sun(-20,42,3.1,1.2);o=cam((324,171,0),0,0,30,50,1980,870);o.data.type='ORTHO';o.data.ortho_scale=6.6;return []
-SC=dict(gap=gap,paint=paint,scuff=scuff,trim=trim,win=windowsep,glass=glass,lock=lock,hood=hood,port=port,leak=leak,rattle=rattle,rim=rim,brake=brake,mirrorcam=mirrorcam,dead=dead,pack=pack,motor=motor,lights=lights,wrong=wrong,dirty=dirty,seats=seats,airbag=airbag,steer=steer,pedals=pedals,screen=screen,vent=vent,glove=glove,side=side)
+def front(M): build(M);near((20,185,0),76,7,330,sunat=(40,42));return None
+def frontq(M): build(M);near((40,185,-40),48,9,380,sunat=(20,42));return None
+def rear(M): build(M);near((620,180,-40),-52,9,380,sunat=(-30,42));return None
+SC=dict(front=front,frontq=frontq,rear=rear,gap=gap,paint=paint,scuff=scuff,trim=trim,win=windowsep,glass=glass,lock=lock,hood=hood,port=port,leak=leak,rattle=rattle,rim=rim,brake=brake,mirrorcam=mirrorcam,dead=dead,pack=pack,motor=motor,lights=lights,wrong=wrong,dirty=dirty,seats=seats,airbag=airbag,steer=steer,pedals=pedals,screen=screen,vent=vent,glove=glove,side=side)
 STUDIO=('glove','seats','airbag','steer','pedals','screen','vent')

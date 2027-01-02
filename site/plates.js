@@ -16,7 +16,7 @@ var PLATES = {
   'Driver assistance & cameras': { art: 'mirrorcam', call: [[48.8, 45.4, 't', 'Mirror camera']], spot: [246, 133] },
   'Electrical & shutdowns': { art: 'dead', call: [[68.6, 46.1, 't', 'Lights stay dark']], spot: [24, 163] },
   'Battery & charging': { art: 'pack', call: [[49.2, 52.7, 't', 'Battery pack']], spot: [320, 250] },
-  'Lights, wipers & visibility': { art: 'lights', call: [[50.7, 43.3, 'b', 'Dead spot']], spot: [24, 163] },
+  'Lights, wipers & visibility': { art: 'lights', call: [[33.2, 38.3, 'b', 'Dead spot']], spot: [24, 163] },
   'Missing or wrong parts': { art: 'wrong', call: [[57.5, 72, 'b', 'Wrong color']], spot: [20, 232] },
   'Dirty or not prepped': { art: 'dirty', call: [[48.7, 71.7, 't', 'Dirt']], spot: [272, 210] },
   'Hood & tailgate': { art: 'hood', call: [[29.4, 36.1, 't', 'Won’t latch']], spot: [70, 146] },

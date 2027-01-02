@@ -1,7 +1,7 @@
 # Turn the finished engravings into the site's pictures, and write the callout positions into plates.js.
 import cv2,json,os,re,sys
 OUT='../site/art/';os.makedirs(OUT,exist_ok=True);P='../site/plates.js'
-CROP=dict(car=(270,70,2110,1070))
+CROP=dict(car=(240,90,2080,1090))
 def put(n,ph=False):
     p=f'out/engrave_{n}.png'
     if not os.path.exists(p):
